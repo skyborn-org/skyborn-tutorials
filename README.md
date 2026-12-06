@@ -1,6 +1,6 @@
 # Skyborn Tutorials & Scientific Workflows
 
-Curated, fully executed Jupyter notebooks and standalone Python workflows demonstrating atmospheric circulation diagnostics, Pure-Rust spherical harmonic transforms, non-parametric trend and emergent-constraint attribution, Poisson gap-filling, and *Nature*-grade climate visualization with the [**Skyborn**](https://github.com/skyborn-org/Skyborn) ecosystem.
+Curated, fully executed Jupyter notebooks and standalone Python workflows demonstrating atmospheric circulation diagnostics, Pure-Rust spherical harmonic transforms, non-parametric trend and emergent-constraint attribution, Poisson gap-filling, and publication-ready climate visualization with the [**Skyborn**](https://github.com/skyborn-org/Skyborn) ecosystem.
 
 ## Tutorial Tracks
 
@@ -19,7 +19,7 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
 </p>
 <p align="center">
   <img src="01_circulation_and_windspharm/figures/windspharm_helmholtz.png" alt="850 hPa Monsoon Helmholtz Decomposition" width="49%"/>
-  <img src="02_trends_and_attribution/figures/ecs_emergent_constraint_nature.png" alt="CMIP6 Emergent Constraint on Equilibrium Climate Sensitivity" width="49%"/>
+  <img src="02_trends_and_attribution/figures/ecs_emergent_constraint_overview.png" alt="CMIP6 Emergent Constraint on Equilibrium Climate Sensitivity" width="49%"/>
 </p>
 <p align="center">
   <img src="02_trends_and_attribution/figures/mk_precipitation_trends_comparison.png" alt="GPCP Precipitation Trends with Display-Thinned Stippling" width="49%"/>
