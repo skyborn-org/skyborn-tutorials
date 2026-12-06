@@ -1,21 +1,31 @@
 # Skyborn Tutorials & Scientific Workflows
 
-Curated notebooks and Python scripts demonstrating end-to-end atmospheric circulation diagnostics, non-parametric trend and attribution workflows, interpolation, and publication-grade plotting with the [**Skyborn**](https://github.com/skyborn-org) ecosystem.
+Curated, fully executed Jupyter notebooks and standalone Python workflows demonstrating atmospheric circulation diagnostics, Pure-Rust spherical harmonic transforms, non-parametric trend and emergent-constraint attribution, Poisson gap-filling, and *Nature*-grade climate visualization with the [**Skyborn**](https://github.com/skyborn-org/Skyborn) ecosystem.
 
 ## Tutorial Tracks
 
-| Track | Folder | Topics Covered |
-| :--- | :--- | :--- |
-| **1. Circulation & Spherical Harmonics** | [`01_circulation_and_windspharm/`](01_circulation_and_windspharm/) | Helmholtz decomposition (`VectorWind`), streamfunction/velocity potential, Rossby wave sources, and `skyborn.plot` visualization |
-| **2. Trends, Attribution & Causality** | [`02_trends_and_attribution/`](02_trends_and_attribution/) | Multidimensional Mann–Kendall & Theil–Sen trends, CMIP6 emergent constraints, optimal fingerprinting (`ROF`), and Liang–Kleeman causality |
-| **3. Regridding & Gap Filling** | [`03_interpolation_and_gridfill/`](03_interpolation_and_gridfill/) | Poisson `gridfill` missing-data reconstruction, hybrid sigma-to-pressure interpolation, and spatial regridding |
+| Track | Folder | Notebooks & Scripts | Key Capabilities Showcased |
+| :--- | :--- | :--- | :--- |
+| **1. Circulation & Spherical Harmonics** | [`01_circulation_and_windspharm/`](01_circulation_and_windspharm/) | [`spharm_tutorial.ipynb`](01_circulation_and_windspharm/spharm_tutorial.ipynb), [`windspharm_tutorial.ipynb`](01_circulation_and_windspharm/windspharm_tutorial.ipynb), [`windspharm_example.py`](01_circulation_and_windspharm/windspharm_example.py) | `SpharmTransform` (`layout="c"`, auto `S2N`), `F480` (`960 × 1920`) spectra, `specsmooth`, spectral `regrid`, `getpsichi`, `getgrad`, `lap`, `specintrp` on `getgeodesicpts`, `ReducedGaussianTransform`, Helmholtz decomposition & 200 hPa Rossby wave source |
+| **2. Trends, Attribution & Causality** | [`02_trends_and_attribution/`](02_trends_and_attribution/) | [`mann_kendall_tutorial.ipynb`](02_trends_and_attribution/mann_kendall_tutorial.ipynb), [`ecs_emergent_constraints_analysis.ipynb`](02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb), [`Emergent_Constraints.ipynb`](02_trends_and_attribution/Emergent_Constraints.ipynb), [`calc_example.py`](02_trends_and_attribution/calc_example.py), [`compare_mann_kendall_with_pymannkendall.py`](02_trends_and_attribution/compare_mann_kendall_with_pymannkendall.py) | Vectorized `linear_regression` & `mann_kendall_multidim` (Original, Yue–Wang, Hamed–Rao, Seasonal), `skyborn.plot.scatter` stippling, probabilistic `emergent_constraint_posterior` & `gradient_fill_between` |
+| **3. Regridding & Gap Filling** | [`03_interpolation_and_gridfill/`](03_interpolation_and_gridfill/) | [`gridfill_tutorial.ipynb`](03_interpolation_and_gridfill/gridfill_tutorial.ipynb), [`gridfill_demo.py`](03_interpolation_and_gridfill/gridfill_demo.py) | Poisson `fill` & `fill_multiple` reconstruction of ERA5 wind swaths and GPCP precipitation gaps with `curly_vector` verification |
+| **4. Publication Visualization** | [`04_visualization_and_skyborn_plot/`](04_visualization_and_skyborn_plot/) | [`skyborn_plot_gallery.ipynb`](04_visualization_and_skyborn_plot/skyborn_plot_gallery.ipynb) | Cross-subplot `ref_length_px`-calibrated `curly_vector` + `curly_vector_key`, `arrow_contour` + `arrow_contour_clabel` on 200 hPa $\psi$ & Hadley/Ferrel overturning, `shadow_contourf` + `scatter`, `gradient_fill_between`, `add_equal_axes`, `add_centered_axes` |
+
+## Highlighted Outputs
+
+<p align="center">
+  <img src="01_circulation_and_windspharm/figures/spharm_f480_moisture_spectrum.png" alt="ERA5 F480 Atmospheric Rivers and Spherical Harmonic Power Spectrum" width="49%"/>
+  <img src="04_visualization_and_skyborn_plot/figures/plot_gallery_arrow_contour_circulation.png" alt="200 hPa Streamfunction and Hadley/Ferrel Cell Arrow Contours" width="49%"/>
+</p>
+<p align="center">
+  <img src="01_circulation_and_windspharm/figures/windspharm_helmholtz.png" alt="850 hPa Monsoon Helmholtz Decomposition" width="49%"/>
+  <img src="02_trends_and_attribution/figures/mk_precipitation_trends_comparison.png" alt="GPCP Precipitation Trends with Display-Thinned Stippling" width="49%"/>
+</p>
 
 ## Quick Setup
 
 ```bash
-pip install skyborn
-# Optional Cartopy and Jupyter support for notebooks:
-pip install cartopy jupyterlab
+pip install skyborn cartopy cmaps jupyterlab
 ```
 
 Or install standalone components directly:
@@ -24,3 +34,14 @@ Or install standalone components directly:
 pip install skyborn-plot    # import skybornplot
 pip install skyborn-spharm  # import skybornspharm
 ```
+
+## Sample Data Layout
+
+The executed notebooks read standard CF-compliant NetCDF files from a local `data/` directory at the repository root (referenced from each track folder as `../data/`):
+
+- `data/era5_f480_moisture_flux_202001.nc` & `data/era5_f480_moisture_flux_202007.nc` — ERA5 `F480` (`960 × 1920`) vertically integrated moisture flux (`viwve`, `viwvn`, `wvdiv`)
+- `data/era5_hgt500_mon_mean.nc` — ERA5 `1° × 1°` monthly 500 hPa geopotential (`z`)
+- `data/era5_pl_2019_uvz.nc` & `data/era5_pl_2019_zonal_mean.nc` — ERA5 `0.5° × 0.5°` monthly `u, v, z` at `200 / 500 / 850 hPa` and zonal-mean meridional profiles
+- `data/gpcp_precip_mon_mean.nc` — GPCP v2.3 monthly precipitation (`1979–2023`, `2.5° × 2.5°`)
+
+All notebooks already ship with full pre-computed outputs and embedded figures so you can browse them directly on GitHub or in JupyterLab without downloading large reanalysis archives first.
