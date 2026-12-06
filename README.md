@@ -19,7 +19,11 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
 </p>
 <p align="center">
   <img src="01_circulation_and_windspharm/figures/windspharm_helmholtz.png" alt="850 hPa Monsoon Helmholtz Decomposition" width="49%"/>
+  <img src="02_trends_and_attribution/figures/ecs_emergent_constraint_nature.png" alt="CMIP6 Emergent Constraint on Equilibrium Climate Sensitivity" width="49%"/>
+</p>
+<p align="center">
   <img src="02_trends_and_attribution/figures/mk_precipitation_trends_comparison.png" alt="GPCP Precipitation Trends with Display-Thinned Stippling" width="49%"/>
+  <img src="02_trends_and_attribution/figures/ecs_ssp_constraint_comparison.png" alt="SSP End-of-Century Warming and Projection Spread Reduction" width="49%"/>
 </p>
 
 ## Quick Setup
@@ -43,5 +47,6 @@ The executed notebooks read standard CF-compliant NetCDF files from a local `dat
 - `data/era5_hgt500_mon_mean.nc` — ERA5 `1° × 1°` monthly 500 hPa geopotential (`z`)
 - `data/era5_pl_2019_uvz.nc` & `data/era5_pl_2019_zonal_mean.nc` — ERA5 `0.5° × 0.5°` monthly `u, v, z` at `200 / 500 / 850 hPa` and zonal-mean meridional profiles
 - `data/gpcp_precip_mon_mean.nc` — GPCP v2.3 monthly precipitation (`1979–2023`, `2.5° × 2.5°`)
+- `02_trends_and_attribution/data/hot_model_ECS.xlsx` — CMIP6 Equilibrium Climate Sensitivity (`ECS150`), TCR screening flags, historical GMST (`1850–2014`), SSP projections (`SSP1-2.6` through `SSP5-8.5`), and IPCC AR6 assessed warming ranges
 
 All notebooks already ship with full pre-computed outputs and embedded figures so you can browse them directly on GitHub or in JupyterLab without downloading large reanalysis archives first.
