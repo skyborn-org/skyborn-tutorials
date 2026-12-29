@@ -75,7 +75,10 @@ openspec/
 /*.md
 !README.md
 
-# Temporary scripts and tools
+# Sample NetCDF archives (downloaded on demand via Pooch or placed locally in data/)
+/data/*.nc
+/data/*.nc4
+
 /tools/
 /analyze_coverage.py
 /check_lanczos_coverage.py

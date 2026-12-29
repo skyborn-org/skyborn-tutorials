@@ -1,36 +1,61 @@
 """
-Compare the current Skyborn Mann-Kendall implementation with pymannkendall.
+Compare the Skyborn Mann-Kendall implementation with pymannkendall.
 
-This script intentionally loads the local development copy of
-``src/skyborn/calc/mann_kendall.py`` so the comparison reflects the code in the
-current workspace rather than any previously installed Skyborn package.
+By default, this script imports ``skyborn.calc.mann_kendall`` from the installed
+``skyborn`` package. Pass ``--skyborn-src`` to load a local development copy
+(either a Skyborn repository root or a direct path to ``mann_kendall.py``).
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib
 import importlib.util
 import pathlib
+import sys
 from typing import Iterable
 
 import numpy as np
 import pymannkendall as pmk
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-MANN_KENDALL_PATH = ROOT / "src" / "skyborn" / "calc" / "mann_kendall.py"
 
+def load_mann_kendall(skyborn_src: pathlib.Path | None = None):
+    """Load ``skyborn.calc.mann_kendall`` from the installed package or a local path."""
+    if skyborn_src is None:
+        module = importlib.import_module("skyborn.calc.mann_kendall")
+        return module, f"installed package ({getattr(module, '__file__', 'skyborn.calc.mann_kendall')})"
 
-def load_local_mann_kendall():
-    """Load the local development mann_kendall module directly from source."""
-    spec = importlib.util.spec_from_file_location(
-        "skyborn_dev_mann_kendall", MANN_KENDALL_PATH
-    )
+    candidate = skyborn_src.expanduser().resolve()
+    if candidate.is_dir():
+        # Support a Skyborn repo root or src/ directory containing a skyborn package
+        for src_root in (candidate / "src", candidate):
+            pkg_init = src_root / "skyborn" / "calc" / "mann_kendall" / "__init__.py"
+            if pkg_init.is_file():
+                sys.path.insert(0, str(src_root))
+                module = importlib.import_module("skyborn.calc.mann_kendall")
+                return module, str(pkg_init)
+        for rel in (
+            pathlib.Path("src") / "skyborn" / "calc" / "mann_kendall.py",
+            pathlib.Path("skyborn") / "calc" / "mann_kendall.py",
+            pathlib.Path("mann_kendall.py"),
+        ):
+            if (candidate / rel).is_file():
+                candidate = candidate / rel
+                break
+
+    if not candidate.is_file():
+        raise FileNotFoundError(
+            f"Could not locate mann_kendall module from --skyborn-src={skyborn_src} "
+            f"(resolved to {candidate})"
+        )
+
+    spec = importlib.util.spec_from_file_location("skyborn_dev_mann_kendall", candidate)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to load module from {MANN_KENDALL_PATH}")
+        raise RuntimeError(f"Unable to load module from {candidate}")
 
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    return module, str(candidate)
 
 
 def equal_or_both_nan(left, right, atol: float = 1e-12) -> bool:
@@ -111,12 +136,21 @@ def main() -> None:
             "In modified mode this case can legitimately yield NaN z/p in both libraries."
         ),
     )
+    parser.add_argument(
+        "--skyborn-src",
+        type=pathlib.Path,
+        default=None,
+        help=(
+            "Optional path to a local Skyborn repository root or mann_kendall.py file "
+            "to compare instead of the installed skyborn package."
+        ),
+    )
     args = parser.parse_args()
 
-    mk = load_local_mann_kendall()
+    mk, source_desc = load_mann_kendall(args.skyborn_src)
     cases = build_cases(include_strict_linear=args.include_strict_linear)
 
-    print(f"Loaded local Skyborn development module from: {MANN_KENDALL_PATH}")
+    print(f"Loaded Skyborn Mann-Kendall module from: {source_desc}")
     print(f"pymannkendall version: {getattr(pmk, '__version__', 'unknown')}")
     print(f"Skyborn slope method: {args.method}")
 

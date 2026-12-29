@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skyborn-tutorials"
+version = "0.1.0"
+description = "Curated Jupyter notebooks and standalone Python workflows for the Skyborn climate-science ecosystem"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "skyborn",
+    "cartopy",
+    "cmaps",
+    "jupyterlab",
+    "pooch",
+    "pandas",
+    "openpyxl",
+    "scipy",
+    "tqdm",
+    "pymannkendall",
+    "seaborn",
+    "scikit-learn",
+    "numpy",
+    "xarray",
+    "netCDF4",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "nbconvert>=7.0",
+    "ipykernel>=6.0",
+]
+
+[project.scripts]
+skyborn-tutorials-data = "skyborn_tutorials.data:main"
+
+[tool.setuptools]
+packages = ["skyborn_tutorials"]
+
+[tool.setuptools.package-data]
+skyborn_tutorials = ["registry.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,19 @@
+# Runtime dependencies for all Skyborn Tutorials notebooks and standalone scripts.
+# Install with: pip install -r requirements.txt
+# Or install as an editable package: pip install -e .
+skyborn
+cartopy
+cmaps
+jupyterlab
+pooch
+pandas
+openpyxl
+scipy
+tqdm
+pymannkendall
+seaborn
+scikit-learn
+numpy
+xarray
+netCDF4
+matplotlib

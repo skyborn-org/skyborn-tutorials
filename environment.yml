@@ -1,0 +1,24 @@
+name: skyborn-tutorials
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10,<3.13
+  - pip
+  - cartopy
+  - jupyterlab
+  - matplotlib
+  - netcdf4
+  - numpy
+  - openpyxl
+  - pandas
+  - pooch
+  - scikit-learn
+  - scipy
+  - seaborn
+  - tqdm
+  - xarray
+  - pip:
+      - skyborn
+      - cmaps
+      - pymannkendall
+      - -e .

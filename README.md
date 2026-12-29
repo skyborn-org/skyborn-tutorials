@@ -7,7 +7,7 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
 | Track | Folder | Notebooks & Scripts | Key Capabilities Showcased |
 | :--- | :--- | :--- | :--- |
 | **1. Circulation & Spherical Harmonics** | [`01_circulation_and_windspharm/`](01_circulation_and_windspharm/) | [`spharm_tutorial.ipynb`](01_circulation_and_windspharm/spharm_tutorial.ipynb), [`windspharm_tutorial.ipynb`](01_circulation_and_windspharm/windspharm_tutorial.ipynb), [`windspharm_example.py`](01_circulation_and_windspharm/windspharm_example.py) | `SpharmTransform` (`layout="c"`, auto `S2N`), `F480` (`960 × 1920`) spectra, `specsmooth`, spectral `regrid`, `getpsichi`, `getgrad`, `lap`, `specintrp` on `getgeodesicpts`, `ReducedGaussianTransform`, Helmholtz decomposition & 200 hPa Rossby wave source |
-| **2. Trends, Attribution & Causality** | [`02_trends_and_attribution/`](02_trends_and_attribution/) | [`mann_kendall_tutorial.ipynb`](02_trends_and_attribution/mann_kendall_tutorial.ipynb), [`ecs_emergent_constraints_analysis.ipynb`](02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb), [`Emergent_Constraints.ipynb`](02_trends_and_attribution/Emergent_Constraints.ipynb), [`calc_example.py`](02_trends_and_attribution/calc_example.py), [`compare_mann_kendall_with_pymannkendall.py`](02_trends_and_attribution/compare_mann_kendall_with_pymannkendall.py) | Vectorized `linear_regression` & `mann_kendall_multidim` (Original, Yue–Wang, Hamed–Rao, Seasonal), `skyborn.plot.scatter` stippling, probabilistic `emergent_constraint_posterior` & `gradient_fill_between` |
+| **2. Trends, Attribution & Causality** | [`02_trends_and_attribution/`](02_trends_and_attribution/) | [`mann_kendall_tutorial.ipynb`](02_trends_and_attribution/mann_kendall_tutorial.ipynb), [`ecs_emergent_constraints_analysis.ipynb`](02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb), [`calc_example.py`](02_trends_and_attribution/calc_example.py), [`compare_mann_kendall_with_pymannkendall.py`](02_trends_and_attribution/compare_mann_kendall_with_pymannkendall.py) | Vectorized `linear_regression` & `mann_kendall_multidim` (Original, Yue–Wang, Hamed–Rao, Seasonal), `skyborn.plot.scatter` stippling, probabilistic `emergent_constraint_posterior` & `gradient_fill_between` |
 | **3. Regridding & Gap Filling** | [`03_interpolation_and_gridfill/`](03_interpolation_and_gridfill/) | [`gridfill_tutorial.ipynb`](03_interpolation_and_gridfill/gridfill_tutorial.ipynb), [`gridfill_demo.py`](03_interpolation_and_gridfill/gridfill_demo.py) | Poisson `fill` & `fill_multiple` reconstruction of ERA5 wind swaths and GPCP precipitation gaps with `curly_vector` verification |
 | **4. Publication Visualization** | [`04_visualization_and_skyborn_plot/`](04_visualization_and_skyborn_plot/) | [`skyborn_plot_gallery.ipynb`](04_visualization_and_skyborn_plot/skyborn_plot_gallery.ipynb) | Cross-subplot `ref_length_px`-calibrated `curly_vector` + `curly_vector_key`, `arrow_contour` + `arrow_contour_clabel` on 200 hPa $\psi$ & Hadley/Ferrel overturning, `shadow_contourf` + `scatter`, `gradient_fill_between`, `add_equal_axes`, `add_centered_axes` |
 
@@ -28,25 +28,48 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
 
 ## Quick Setup
 
-```bash
-pip install skyborn cartopy cmaps jupyterlab
-```
-
-Or install standalone components directly:
+Install the complete tutorial environment (including `skyborn`, `cartopy`, `cmaps`, `jupyterlab`, `pooch`, `pandas`, `openpyxl`, `scipy`, `tqdm`, `pymannkendall`, `seaborn`, `scikit-learn`, and the `skyborn_tutorials` data helper) in one command from the repository root:
 
 ```bash
-pip install skyborn-plot    # import skybornplot
-pip install skyborn-spharm  # import skybornspharm
+pip install -e .
 ```
 
-## Sample Data Layout
+Alternative manifest options:
 
-The executed notebooks read standard CF-compliant NetCDF files from a local `data/` directory at the repository root (referenced from each track folder as `../data/`):
+```bash
+# Using requirements.txt
+pip install -r requirements.txt
+
+# Or creating a Conda / Mamba environment
+conda env create -f environment.yml
+conda activate skyborn-tutorials
+```
+
+> **Note on standalone packages:** While standalone components such as `skyborn-plot` (`import skybornplot`) and `skyborn-spharm` (`import skybornspharm`) are available on PyPI for independent projects, **`skyborn_plot_gallery.ipynb` and all four tutorial tracks import from the full umbrella `skyborn` package** (e.g., `skyborn.plot`, `skyborn.calc`, `skyborn.windspharm`, `skyborn.spharm`, `skyborn.gridfill`).
+
+## Sample Data Layout & Automatic Fetching
+
+The five NetCDF-backed notebooks fetch their ERA5 and GPCP datasets automatically through the shared Pooch registry (`skyborn_tutorials.data.fetch_dataset`):
+
+1. **Local override first (offline-friendly):** If a file already exists in `<repo_root>/data/<filename>` (or in the directory specified by `SKYBORN_TUTORIALS_DATA_DIR`), it is opened directly with zero network requests.
+2. **Automatic download & cache:** If a file is missing locally, Pooch downloads it from the versioned GitHub Release assets, verifies its SHA-256 checksum against `skyborn_tutorials/registry.txt`, and caches it locally.
+
+You can also inspect or pre-fetch all sample datasets from the command line:
+
+```bash
+python -m skyborn_tutorials.data --list
+python -m skyborn_tutorials.data --all
+```
+
+Registered NetCDF datasets:
 
 - `data/era5_f480_moisture_flux_202001.nc` & `data/era5_f480_moisture_flux_202007.nc` — ERA5 `F480` (`960 × 1920`) vertically integrated moisture flux (`viwve`, `viwvn`, `wvdiv`)
 - `data/era5_hgt500_mon_mean.nc` — ERA5 `1° × 1°` monthly 500 hPa geopotential (`z`)
 - `data/era5_pl_2019_uvz.nc` & `data/era5_pl_2019_zonal_mean.nc` — ERA5 `0.5° × 0.5°` monthly `u, v, z` at `200 / 500 / 850 hPa` and zonal-mean meridional profiles
 - `data/gpcp_precip_mon_mean.nc` — GPCP v2.3 monthly precipitation (`1979–2023`, `2.5° × 2.5°`)
+
+Bundled spreadsheet dataset:
+
 - `02_trends_and_attribution/data/hot_model_ECS.xlsx` — CMIP6 Equilibrium Climate Sensitivity (`ECS150`), TCR screening flags, historical GMST (`1850–2014`), SSP projections (`SSP1-2.6` through `SSP5-8.5`), and IPCC AR6 assessed warming ranges
 
 All notebooks already ship with full pre-computed outputs and embedded figures so you can browse them directly on GitHub or in JupyterLab without downloading large reanalysis archives first.

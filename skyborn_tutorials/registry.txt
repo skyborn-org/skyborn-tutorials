@@ -1,0 +1,10 @@
+# Pooch dataset registry for skyborn-tutorials (release tag: v0.1.0-data)
+# Format: <filename> <sha256_hash_or_None>
+# Run `python scripts/prepare_data_release.py --data-dir data` to populate SHA-256
+# checksums from local NetCDF archives before publishing a GitHub Release.
+era5_f480_moisture_flux_202001.nc None
+era5_f480_moisture_flux_202007.nc None
+era5_hgt500_mon_mean.nc None
+era5_pl_2019_uvz.nc None
+era5_pl_2019_zonal_mean.nc None
+gpcp_precip_mon_mean.nc None
