@@ -6,7 +6,6 @@ GridFill Integration Demo
 This example demonstrates the integrated gridfill functionality in skyborn.
 """
 
-import matplotlib.pyplot as plt
 import numpy as np
 
 import skyborn
