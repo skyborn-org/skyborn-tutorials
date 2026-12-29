@@ -33,9 +33,7 @@ DATASETS: dict[str, str] = {
     "era5_f480_moisture_flux_202007.nc": (
         "ERA5 F480 (960 x 1920) Jul 2020 vertically integrated moisture flux (viwve, viwvn, wvdiv)"
     ),
-    "era5_hgt500_mon_mean.nc": (
-        "ERA5 1 deg x 1 deg monthly 500 hPa geopotential (z)"
-    ),
+    "era5_hgt500_mon_mean.nc": ("ERA5 1 deg x 1 deg monthly 500 hPa geopotential (z)"),
     "era5_pl_2019_uvz.nc": (
         "ERA5 0.5 deg x 0.5 deg monthly u, v, z at 200 / 500 / 850 hPa (2019)"
     ),
@@ -78,8 +76,12 @@ def get_local_data_dir(data_dir: str | Path | None = None) -> Path:
 
 
 def _resolve_base_url(base_url: str | None = None, version: str | None = None) -> str:
-    resolved_version = version or os.environ.get("SKYBORN_TUTORIALS_DATA_VERSION", DATA_VERSION)
-    template = base_url or os.environ.get("SKYBORN_TUTORIALS_DATA_URL", DEFAULT_BASE_URL)
+    resolved_version = version or os.environ.get(
+        "SKYBORN_TUTORIALS_DATA_VERSION", DATA_VERSION
+    )
+    template = base_url or os.environ.get(
+        "SKYBORN_TUTORIALS_DATA_URL", DEFAULT_BASE_URL
+    )
     url = template.format(version=resolved_version)
     return url if url.endswith("/") else f"{url}/"
 

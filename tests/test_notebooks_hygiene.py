@@ -44,7 +44,9 @@ def test_no_unexecuted_code_cells_or_legacy_references():
 
         full_source = "\n".join("".join(c.get("source", [])) for c in code_cells)
         assert "Basemap(" not in full_source, f"{nb_path} calls deprecated Basemap"
-        assert "./DATA/" not in full_source, f"{nb_path} references undocumented ./DATA/"
+        assert "./DATA/" not in full_source, (
+            f"{nb_path} references undocumented ./DATA/"
+        )
 
 
 def test_netcdf_notebooks_use_shared_fetch_dataset():

@@ -30,7 +30,9 @@ IGNORED_SCHEMES = (
     "attachment:",
 )
 
-FENCED_CODE_RE = re.compile(r"(^|\n)(`{3,}|~{3,})[^\n]*\n.*?\n\2[ \t]*(?=\n|$)", re.DOTALL)
+FENCED_CODE_RE = re.compile(
+    r"(^|\n)(`{3,}|~{3,})[^\n]*\n.*?\n\2[ \t]*(?=\n|$)", re.DOTALL
+)
 INLINE_CODE_RE = re.compile(r"`+[^`]+`+")
 MD_INLINE_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 MD_REF_DEF_RE = re.compile(r"^[ \t]{0,3}\[[^\]]+\]:[ \t]*(\S+)", re.MULTILINE)
@@ -49,9 +51,9 @@ class _HTMLLinkExtractor(HTMLParser):
             if not value:
                 continue
             attr_lower = name.lower()
-            if (tag_lower in {"img", "source", "video", "audio"} and attr_lower == "src") or (
-                tag_lower == "a" and attr_lower == "href"
-            ):
+            if (
+                tag_lower in {"img", "source", "video", "audio"} and attr_lower == "src"
+            ) or (tag_lower == "a" and attr_lower == "href"):
                 self.targets.append(value)
 
 
@@ -102,7 +104,9 @@ def is_external_or_anchor(target: str) -> bool:
     return target.startswith("#") or lower.startswith(IGNORED_SCHEMES)
 
 
-def resolve_local_target(source_file: Path, target: str, repo_root: Path) -> tuple[bool, str]:
+def resolve_local_target(
+    source_file: Path, target: str, repo_root: Path
+) -> tuple[bool, str]:
     """Check whether a relative link target resolves to an existing path inside repo_root."""
     path_part = target.split("#", 1)[0].split("?", 1)[0]
     path_part = unquote(path_part)
@@ -128,7 +132,9 @@ def check_markdown_file(md_path: Path, repo_root: Path) -> tuple[int, list[str]]
     text = md_path.read_text(encoding="utf-8")
     checked = 0
     errors: list[str] = []
-    display = md_path.relative_to(repo_root) if md_path.is_relative_to(repo_root) else md_path
+    display = (
+        md_path.relative_to(repo_root) if md_path.is_relative_to(repo_root) else md_path
+    )
 
     for target in extract_links(text):
         if is_external_or_anchor(target):
@@ -143,7 +149,9 @@ def check_markdown_file(md_path: Path, repo_root: Path) -> tuple[int, list[str]]
 
 def check_notebook_file(nb_path: Path, repo_root: Path) -> tuple[int, list[str]]:
     """Validate all relative links in Markdown cells of a Jupyter notebook."""
-    display = nb_path.relative_to(repo_root) if nb_path.is_relative_to(repo_root) else nb_path
+    display = (
+        nb_path.relative_to(repo_root) if nb_path.is_relative_to(repo_root) else nb_path
+    )
     try:
         data = json.loads(nb_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:

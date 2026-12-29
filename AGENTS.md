@@ -27,18 +27,23 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m pip install --no-cache-dir -r .github/ci
 # 1. Check Python syntax and invalid constructs across all .py scripts and .ipynb notebooks
 PYTHONDONTWRITEBYTECODE=1 ruff check --no-cache .
 
-# 2. Lint standalone Python scripts with default Ruff rules (never strips notebooks)
+# 2. Check Python and notebook formatting (reformats only code cell source; preserves outputs)
+PYTHONDONTWRITEBYTECODE=1 ruff format --check --no-cache .
+# To auto-format locally:
+# PYTHONDONTWRITEBYTECODE=1 ruff format --no-cache .
+
+# 3. Lint standalone Python scripts with default Ruff rules (never strips notebooks)
 PYTHONDONTWRITEBYTECODE=1 ruff check --isolated --no-cache $(find . -name '*.py' -not -path './.git/*')
 
-# 3. Validate notebook JSON structure, nbformat schema conformance, and absence of error cell outputs
+# 4. Validate notebook JSON structure, nbformat schema conformance, and absence of error cell outputs
 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/validate_notebooks.py
 
-# 4. Verify all relative Markdown links and image paths in README.md and notebook Markdown cells
+# 5. Verify all relative Markdown links and image paths in README.md and notebook Markdown cells
 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_links.py
 
-# 5. Enforce Zero-PII, Zero-Proxy, SHA-pinned CI, Skyborn-First, and NetCDF-Rust-First policies
+# 6. Enforce Zero-PII, Zero-Proxy, SHA-pinned CI, Skyborn-First, and NetCDF-Rust-First policies
 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_policies.py
 
-# 6. Lint GitHub Actions workflow files with actionlint
+# 7. Lint GitHub Actions workflow files with actionlint
 actionlint
 ```

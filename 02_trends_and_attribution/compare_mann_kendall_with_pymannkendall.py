@@ -23,7 +23,10 @@ def load_mann_kendall(skyborn_src: pathlib.Path | None = None):
     """Load ``skyborn.calc.mann_kendall`` from the installed package or a local path."""
     if skyborn_src is None:
         module = importlib.import_module("skyborn.calc.mann_kendall")
-        return module, f"installed package ({getattr(module, '__file__', 'skyborn.calc.mann_kendall')})"
+        return (
+            module,
+            f"installed package ({getattr(module, '__file__', 'skyborn.calc.mann_kendall')})",
+        )
 
     candidate = skyborn_src.expanduser().resolve()
     if candidate.is_dir():

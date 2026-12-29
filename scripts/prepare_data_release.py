@@ -77,7 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         print(content, end="")
     else:
         args.registry.write_text(content, encoding="utf-8")
-        print(f"Updated {args.registry} with SHA-256 checksums for {len(DATASETS)} files.")
+        print(
+            f"Updated {args.registry} with SHA-256 checksums for {len(DATASETS)} files."
+        )
 
     print("\nNext step — publish the release assets with GitHub CLI:")
     print(
