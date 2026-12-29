@@ -15,28 +15,39 @@ concurrency:
 
 jobs:
   static-checks:
-    name: Validate Scripts, Notebooks, and Links
+    name: Validate Scripts, Notebooks, Links, and Policies
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TMPDIR: ${{ runner.temp }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: .github/ci-requirements.txt
 
       - name: Install CI validation tools
-        run: python -m pip install --upgrade pip && python -m pip install -r .github/ci-requirements.txt
+        run: |
+          export TMPDIR="$RUNNER_TEMP"
+          python -B -m pip install --no-cache-dir --upgrade pip
+          python -B -m pip install --no-cache-dir -r .github/ci-requirements.txt
 
       - name: Lint Python scripts and notebooks with Ruff
-        run: ruff check .
+        run: ruff check --no-cache .
 
       - name: Validate Jupyter notebooks with nbformat
-        run: python scripts/validate_notebooks.py
+        run: python -B scripts/validate_notebooks.py
 
       - name: Validate local Markdown and image links
-        run: python scripts/check_links.py
+        run: python -B scripts/check_links.py
+
+      - name: Enforce repository security and scientific stack policies
+        run: python -B scripts/check_policies.py
