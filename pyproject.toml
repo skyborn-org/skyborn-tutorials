@@ -25,7 +25,7 @@ dependencies = [
     "scikit-learn",
     "numpy",
     "xarray",
-    "netcdfrust",
+    "netcdf-rust",
     "matplotlib",
 ]
 
