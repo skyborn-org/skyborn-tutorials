@@ -44,6 +44,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_links.py
 # 6. Enforce Zero-PII, Zero-Proxy, SHA-pinned CI, Skyborn-First, and NetCDF-Rust-First policies
 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_policies.py
 
-# 6. Lint GitHub Actions workflow files with actionlint
+# 7. Lint GitHub Actions workflow files with actionlint
 actionlint
 ```
