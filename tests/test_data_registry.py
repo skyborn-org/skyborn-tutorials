@@ -11,6 +11,7 @@ import types
 from pathlib import Path
 
 import pytest
+
 from skyborn_tutorials.data import (
     DATASETS,
     DataDownloadError,

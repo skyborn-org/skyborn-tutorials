@@ -13,7 +13,7 @@ import importlib
 import importlib.util
 import pathlib
 import sys
-from typing import Iterable
+from collections.abc import Iterable
 
 import numpy as np
 import pymannkendall as pmk
