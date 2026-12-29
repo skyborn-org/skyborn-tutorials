@@ -229,10 +229,10 @@ def main():
     print("Energy analysis:")
     print(f"  Total energy: {total_energy:.3f} m²/s²")
     print(
-        f"  Rotational: {rotational_energy:.3f} m²/s² ({100*rotational_energy/total_energy:.1f}%)"
+        f"  Rotational: {rotational_energy:.3f} m²/s² ({100 * rotational_energy / total_energy:.1f}%)"
     )
     print(
-        f"  Divergent: {divergent_energy:.3f} m²/s² ({100*divergent_energy/total_energy:.1f}%)"
+        f"  Divergent: {divergent_energy:.3f} m²/s² ({100 * divergent_energy / total_energy:.1f}%)"
     )
 
     # === ADVANCED EXAMPLE: 4D DATA PROCESSING ===
@@ -254,8 +254,8 @@ def main():
 
     print("✓ Processing completed!")
     print(f"  Processing time: {processing_time:.2f} seconds")
-    print(f"  Time per time step: {processing_time/u_4d.shape[0]:.3f} seconds")
-    print(f"  Efficiency: {u_4d.size/(processing_time*1e6):.1f} M points/second")
+    print(f"  Time per time step: {processing_time / u_4d.shape[0]:.3f} seconds")
+    print(f"  Efficiency: {u_4d.size / (processing_time * 1e6):.1f} M points/second")
 
     # Analyze results
     div_u_ratio = np.abs(div_u_4d).mean() / np.abs(u_4d).mean()

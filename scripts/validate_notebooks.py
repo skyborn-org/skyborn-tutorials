@@ -35,7 +35,12 @@ def validate_notebook(path: Path) -> list[str]:
     errors: list[str] = []
     try:
         nb = nbformat.read(path, as_version=nbformat.NO_CONVERT)
-    except (OSError, json.JSONDecodeError, NotJSONError, nbformat.ValidationError) as exc:
+    except (
+        OSError,
+        json.JSONDecodeError,
+        NotJSONError,
+        nbformat.ValidationError,
+    ) as exc:
         return [f"{path}: failed to read/parse notebook JSON: {exc}"]
 
     try:
@@ -82,7 +87,9 @@ def main(argv: list[str] | None = None) -> int:
         notebooks = discover_notebooks(repo_root)
 
     if not notebooks:
-        print("ERROR: No Jupyter notebooks (*.ipynb) found to validate.", file=sys.stderr)
+        print(
+            "ERROR: No Jupyter notebooks (*.ipynb) found to validate.", file=sys.stderr
+        )
         return 1
 
     all_errors: list[str] = []

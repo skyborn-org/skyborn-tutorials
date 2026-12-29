@@ -33,7 +33,7 @@ def main():
     x = np.linspace(-3, 3, 100)
     pdf = calc_GAUSSIAN_PDF(mu=0, sigma=1, x=x)
     print(f"   PDF max value: {pdf.max():.4f}")
-    print(f"   PDF at x=0: {pdf[len(x)//2]:.4f}")
+    print(f"   PDF at x=0: {pdf[len(x) // 2]:.4f}")
 
     # Example 2: Linear regression with synthetic data
     print("\n2. Linear Regression Example:")

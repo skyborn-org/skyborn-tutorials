@@ -45,6 +45,9 @@ jobs:
       - name: Lint Python scripts and notebooks with Ruff
         run: ruff check --no-cache .
 
+      - name: Check Python script and notebook formatting with Ruff
+        run: ruff format --check --no-cache .
+
       - name: Validate Jupyter notebooks with nbformat
         run: python -B scripts/validate_notebooks.py
 
