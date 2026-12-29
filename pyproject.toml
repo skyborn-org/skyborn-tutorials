@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skyborn-tutorials"
+version = "0.1.0"
+description = "Curated tutorials, offline synthetic datasets, and reproducible workflows for the Skyborn scientific ecosystem."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "skyborn",
+    "netcdf-rust",
+    "numpy",
+    "xarray",
+    "matplotlib",
+    "cartopy",
+    "cmaps",
+    "jupyterlab",
+    "ipykernel",
+    "nbconvert",
+    "pandas",
+    "openpyxl>=3.1.5",
+    "scipy",
+    "tqdm",
+    "pymannkendall",
+    "seaborn",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+dev = [
+    "nbformat>=5.10.0,<6.0.0",
+    "pre-commit",
+    "pytest",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["skyborn_tutorials*"]

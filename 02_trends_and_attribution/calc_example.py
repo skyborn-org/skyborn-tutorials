@@ -5,20 +5,12 @@ This example demonstrates how to use the emergent constraint methods
 and statistical calculations in the new calc module structure.
 """
 
-import os
-import sys
-
 import numpy as np
 from skyborn.calc import (
     calc_GAUSSIAN_PDF,
     linear_regression,
     pearson_correlation,
 )
-
-# Add the src directory to Python path for development
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
-
-# Import from the new calc module
 
 
 def main():

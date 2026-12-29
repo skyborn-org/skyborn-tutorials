@@ -1,14 +1,15 @@
 """
-Compare the current Skyborn Mann-Kendall implementation with pymannkendall.
+Compare the installed Skyborn Mann-Kendall implementation with pymannkendall.
 
-This script intentionally loads the local development copy of
-``src/skyborn/calc/mann_kendall.py`` so the comparison reflects the code in the
-current workspace rather than any previously installed Skyborn package.
+By default this script imports ``skyborn.calc.mann_kendall`` from the installed
+``skyborn`` package. Pass ``--local-src`` to load a local development copy from
+``src/skyborn/calc/mann_kendall.py`` (or a custom path) instead.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib
 import importlib.util
 import pathlib
 from collections.abc import Iterable
@@ -17,16 +18,21 @@ import numpy as np
 import pymannkendall as pmk
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-MANN_KENDALL_PATH = ROOT / "src" / "skyborn" / "calc" / "mann_kendall.py"
+DEFAULT_LOCAL_MANN_KENDALL_PATH = ROOT / "src" / "skyborn" / "calc" / "mann_kendall.py"
 
 
-def load_local_mann_kendall():
-    """Load the local development mann_kendall module directly from source."""
-    spec = importlib.util.spec_from_file_location(
-        "skyborn_dev_mann_kendall", MANN_KENDALL_PATH
-    )
+def load_mann_kendall(local_src: pathlib.Path | None = None):
+    """Load ``skyborn.calc.mann_kendall`` or an explicit local development file."""
+    if local_src is None:
+        return importlib.import_module("skyborn.calc.mann_kendall")
+
+    target = local_src.resolve()
+    if not target.is_file():
+        raise FileNotFoundError(f"Local mann_kendall module not found: {target}")
+
+    spec = importlib.util.spec_from_file_location("skyborn_dev_mann_kendall", target)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to load module from {MANN_KENDALL_PATH}")
+        raise RuntimeError(f"Unable to load module from {target}")
 
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -84,9 +90,20 @@ def iter_modified_flags(mode: str) -> Iterable[bool]:
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Compare the current local Skyborn Mann-Kendall implementation "
-            "with pymannkendall on a fixed set of deterministic sample cases."
+            "Compare the Skyborn Mann-Kendall implementation with pymannkendall "
+            "on a fixed set of deterministic sample cases."
         )
+    )
+    parser.add_argument(
+        "--local-src",
+        nargs="?",
+        const=DEFAULT_LOCAL_MANN_KENDALL_PATH,
+        default=None,
+        type=pathlib.Path,
+        help=(
+            "Optional path to a local development mann_kendall.py file "
+            "(defaults to src/skyborn/calc/mann_kendall.py when flag is given without a value)."
+        ),
     )
     parser.add_argument(
         "--mode",
@@ -113,10 +130,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    mk = load_local_mann_kendall()
+    mk = load_mann_kendall(local_src=args.local_src)
     cases = build_cases(include_strict_linear=args.include_strict_linear)
 
-    print(f"Loaded local Skyborn development module from: {MANN_KENDALL_PATH}")
+    source_label = getattr(mk, "__file__", "skyborn.calc.mann_kendall")
+    print(f"Loaded Skyborn mann_kendall module from: {source_label}")
     print(f"pymannkendall version: {getattr(pmk, '__version__', 'unknown')}")
     print(f"Skyborn slope method: {args.method}")
 
