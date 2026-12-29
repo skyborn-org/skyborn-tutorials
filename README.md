@@ -28,48 +28,48 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
 
 ## Quick Setup
 
-Install the complete tutorial environment (including `skyborn`, `cartopy`, `cmaps`, `jupyterlab`, `pooch`, `pandas`, `openpyxl`, `scipy`, `tqdm`, `pymannkendall`, `seaborn`, `scikit-learn`, and the `skyborn_tutorials` data helper) in one command from the repository root:
+Install the full tutorial environment (including the shared `skyborn_tutorials` data loader/fetcher and all notebook/script dependencies) in one command from the repository root:
 
 ```bash
 pip install -e .
 ```
 
-Alternative manifest options:
+Alternatively, install via `requirements.txt` or Conda/Mamba:
 
 ```bash
-# Using requirements.txt
 pip install -r requirements.txt
-
-# Or creating a Conda / Mamba environment
-conda env create -f environment.yml
-conda activate skyborn-tutorials
+# or:
+conda env create -f environment.yml && conda activate skyborn-tutorials
 ```
 
-> **Note on standalone packages:** While standalone components such as `skyborn-plot` (`import skybornplot`) and `skyborn-spharm` (`import skybornspharm`) are available on PyPI for independent projects, **`skyborn_plot_gallery.ipynb` and all four tutorial tracks import from the full umbrella `skyborn` package** (e.g., `skyborn.plot`, `skyborn.calc`, `skyborn.windspharm`, `skyborn.spharm`, `skyborn.gridfill`).
+Standalone components can also be installed individually for your own projects:
 
-## Sample Data Layout & Automatic Fetching
+```bash
+pip install skyborn-plot    # import skybornplot
+pip install skyborn-spharm  # import skybornspharm
+```
 
-The five NetCDF-backed notebooks fetch their ERA5 and GPCP datasets automatically through the shared Pooch registry (`skyborn_tutorials.data.fetch_dataset`):
+> **Note:** [`04_visualization_and_skyborn_plot/skyborn_plot_gallery.ipynb`](04_visualization_and_skyborn_plot/skyborn_plot_gallery.ipynb) and all four tutorial tracks import from the full umbrella `skyborn` package (`skyborn.plot`, `skyborn.calc`, `skyborn.windspharm`, `skyborn.spharm`, `skyborn.gridfill`) rather than standalone `skyborn-plot`.
 
-1. **Local override first (offline-friendly):** If a file already exists in `<repo_root>/data/<filename>` (or in the directory specified by `SKYBORN_TUTORIALS_DATA_DIR`), it is opened directly with zero network requests.
-2. **Automatic download & cache:** If a file is missing locally, Pooch downloads it from the versioned GitHub Release assets, verifies its SHA-256 checksum against `skyborn_tutorials/registry.txt`, and caches it locally.
+## Sample Data Layout, Offline Synthetic Mode & Pooch Fetcher
 
-You can also inspect or pre-fetch all sample datasets from the command line:
+Every ERA5/GPCP NetCDF-backed tutorial notebook loads datasets through [`skyborn_tutorials.data.load_dataset`](skyborn_tutorials/data.py), which checks for local CF-compliant NetCDF files in `data/` at the repository root (referenced from each track folder as `../data/`):
+
+- **Offline Synthetic Fallback (Default on Fresh Clone):** When `data/<filename>.nc` is not present on disk, `load_dataset` automatically generates a deterministic, CF-compliant synthetic `xarray.Dataset` matching the exact coordinates, units, and physical scales expected by each notebook, prints a clear `SYNTHETIC MODE` notice, and stamps synthetic figures so they are never confused with real reanalysis outputs. The six ERA5, GPCP, and CMIP6 ECS notebooks and all four standalone scripts run end to end with zero external downloads.
+- **Real ERA5 & GPCP Reanalysis Data (Local or Pooch Fetcher):** To reproduce the exact published figures from real archives, place the corresponding local NetCDF files into `data/` (or set `SKYBORN_TUTORIALS_DATA_DIR`), or fetch them from versioned GitHub Release assets via the Pooch-backed helper (`skyborn_tutorials.data.fetch_dataset` / CLI):
 
 ```bash
 python -m skyborn_tutorials.data --list
 python -m skyborn_tutorials.data --all
 ```
 
-Registered NetCDF datasets:
+`load_dataset` detects local files automatically (opening via `netcdf-rust`) and bypasses synthetic generation without any notebook edits:
 
 - `data/era5_f480_moisture_flux_202001.nc` & `data/era5_f480_moisture_flux_202007.nc` — ERA5 `F480` (`960 × 1920`) vertically integrated moisture flux (`viwve`, `viwvn`, `wvdiv`)
 - `data/era5_hgt500_mon_mean.nc` — ERA5 `1° × 1°` monthly 500 hPa geopotential (`z`)
 - `data/era5_pl_2019_uvz.nc` & `data/era5_pl_2019_zonal_mean.nc` — ERA5 `0.5° × 0.5°` monthly `u, v, z` at `200 / 500 / 850 hPa` and zonal-mean meridional profiles
 - `data/gpcp_precip_mon_mean.nc` — GPCP v2.3 monthly precipitation (`1979–2023`, `2.5° × 2.5°`)
-
-Bundled spreadsheet dataset:
-
-- `02_trends_and_attribution/data/hot_model_ECS.xlsx` — CMIP6 Equilibrium Climate Sensitivity (`ECS150`), TCR screening flags, historical GMST (`1850–2014`), SSP projections (`SSP1-2.6` through `SSP5-8.5`), and IPCC AR6 assessed warming ranges
+- `02_trends_and_attribution/data/hot_model_ECS.xlsx` — CMIP6 Equilibrium Climate Sensitivity (`ECS150`), TCR screening flags, historical GMST (`1850–2014`), SSP projections (`SSP1-2.6` through `SSP5-8.5`), and IPCC AR6 assessed warming ranges (bundled for [`ecs_emergent_constraints_analysis.ipynb`](02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb))
+- `02_trends_and_attribution/DATA/` *(external archive required for re-execution)* — Arctic Ocean CMIP5/CMIP6 chlorophyll, nitrate, and primary production NetCDF files plus WOA18 (`woa18_all_n00_01.nc`) and GLODAPv2 (`GLODAPv2.nitrate.nc`) observations used by [`Emergent_Constraints.ipynb`](02_trends_and_attribution/Emergent_Constraints.ipynb) (pre-computed outputs are embedded for offline browsing)
 
 All notebooks already ship with full pre-computed outputs and embedded figures so you can browse them directly on GitHub or in JupyterLab without downloading large reanalysis archives first.

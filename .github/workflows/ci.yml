@@ -45,6 +45,12 @@ jobs:
       - name: Lint Python scripts and notebooks with Ruff
         run: ruff check --no-cache .
 
+      - name: Lint standalone Python scripts with default Ruff rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -name '*.py' -not -path './.git/*' -print0 | xargs -0 -r ruff check --isolated --no-cache
+
       - name: Check Python script and notebook formatting with Ruff
         run: ruff format --check --no-cache .
 

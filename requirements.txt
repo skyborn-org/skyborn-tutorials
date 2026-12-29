@@ -2,18 +2,20 @@
 # Install with: pip install -r requirements.txt
 # Or install as an editable package: pip install -e .
 skyborn
+netcdf-rust
+numpy
+xarray
+matplotlib
 cartopy
 cmaps
 jupyterlab
+ipykernel
+nbconvert
 pooch
 pandas
-openpyxl
+openpyxl>=3.1.5
 scipy
 tqdm
 pymannkendall
 seaborn
 scikit-learn
-numpy
-xarray
-netcdf-rust
-matplotlib

@@ -1,46 +1,48 @@
 [build-system]
-requires = ["setuptools>=77.0"]
+requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "skyborn-tutorials"
 version = "0.1.0"
-description = "Curated Jupyter notebooks and standalone Python workflows for the Skyborn climate-science ecosystem"
+description = "Curated tutorials, offline synthetic datasets, Pooch data fetcher, and reproducible workflows for the Skyborn scientific ecosystem."
 readme = "README.md"
-license = "BSD-3-Clause"
-license-files = ["LICENSE"]
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
     "skyborn",
+    "netcdf-rust",
+    "numpy",
+    "xarray",
+    "matplotlib",
     "cartopy",
     "cmaps",
     "jupyterlab",
+    "ipykernel",
+    "nbconvert",
     "pooch",
     "pandas",
-    "openpyxl",
+    "openpyxl>=3.1.5",
     "scipy",
     "tqdm",
     "pymannkendall",
     "seaborn",
     "scikit-learn",
-    "numpy",
-    "xarray",
-    "netcdf-rust",
-    "matplotlib",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "nbformat>=5.10.0,<6.0.0",
+    "pre-commit",
     "pytest>=8.0",
-    "nbconvert>=7.0",
-    "ipykernel>=6.0",
+    "ruff==0.17.6",
 ]
 
 [project.scripts]
 skyborn-tutorials-data = "skyborn_tutorials.data:main"
 
-[tool.setuptools]
-packages = ["skyborn_tutorials"]
+[tool.setuptools.packages.find]
+include = ["skyborn_tutorials*"]
 
 [tool.setuptools.package-data]
 skyborn_tutorials = ["registry.txt"]

@@ -2,20 +2,22 @@ name: skyborn-tutorials
 channels:
   - conda-forge
 dependencies:
-  - python>=3.10,<3.13
+  - python=3.12
   - pip
-  - cartopy
-  - jupyterlab
-  - matplotlib
   - numpy
-  - openpyxl
+  - xarray
+  - matplotlib
+  - cartopy
   - pandas
+  - openpyxl>=3.1.5
   - pooch
-  - scikit-learn
   - scipy
   - seaborn
+  - scikit-learn
   - tqdm
-  - xarray
+  - jupyterlab
+  - ipykernel
+  - nbconvert
   - pip:
       - skyborn
       - netcdf-rust

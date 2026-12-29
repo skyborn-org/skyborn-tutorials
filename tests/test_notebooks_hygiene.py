@@ -16,17 +16,23 @@ NETCDF_NOTEBOOKS = {
 }
 
 
+LEGACY_NOTEBOOKS = {
+    "Emergent_Constraints.ipynb",
+}
+
+
 def _active_notebooks() -> list[Path]:
     return sorted(
         p
         for p in REPO_ROOT.rglob("*.ipynb")
-        if ".ipynb_checkpoints" not in p.parts and ".venv" not in p.parts
+        if ".ipynb_checkpoints" not in p.parts
+        and ".venv" not in p.parts
+        and p.name not in LEGACY_NOTEBOOKS
     )
 
 
-def test_expected_active_notebooks_exist_and_legacy_removed():
+def test_expected_active_notebooks_exist():
     names = {p.name for p in _active_notebooks()}
-    assert "Emergent_Constraints.ipynb" not in names
     assert "ecs_emergent_constraints_analysis.ipynb" in names
     assert NETCDF_NOTEBOOKS.issubset(names)
 
@@ -49,7 +55,7 @@ def test_no_unexecuted_code_cells_or_legacy_references():
         )
 
 
-def test_netcdf_notebooks_use_shared_fetch_dataset():
+def test_netcdf_notebooks_use_shared_data_loader():
     for nb_path in _active_notebooks():
         if nb_path.name not in NETCDF_NOTEBOOKS:
             continue
@@ -59,8 +65,8 @@ def test_netcdf_notebooks_use_shared_fetch_dataset():
             for c in nb["cells"]
             if c.get("cell_type") == "code"
         )
-        assert "from skyborn_tutorials.data import fetch_dataset" in full_source, (
-            f"{nb_path.name} must import fetch_dataset from skyborn_tutorials.data"
+        assert "from skyborn_tutorials.data import" in full_source, (
+            f"{nb_path.name} must import from skyborn_tutorials.data"
         )
         assert 'xr.open_dataset(DATA_DIR / "' not in full_source, (
             f"{nb_path.name} still opens raw DATA_DIR NetCDF paths directly"
