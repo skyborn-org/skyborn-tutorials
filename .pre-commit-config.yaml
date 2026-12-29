@@ -17,3 +17,9 @@ repos:
           assert not bad, bad"
         language: system
         files: \.ipynb$
+
+      - id: check-repo-policies
+        name: Enforce Zero-PII, Zero-Proxy, CI Hygiene, Skyborn-First, and NetCDF-Rust-First
+        entry: env PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_policies.py
+        language: system
+        pass_filenames: false
