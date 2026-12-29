@@ -1,0 +1,53 @@
+name: Offline Tutorial Execution
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  offline-execution:
+    name: Execute Scripts & Notebooks (Synthetic Mode)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      MPLBACKEND: "Agg"
+      SKYBORN_TUTORIALS_SYNTHETIC: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure runner temp directory
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            requirements.txt
+
+      - name: Install tutorial environment
+        run: |
+          python -B -m pip install --upgrade pip
+          python -B -m pip install -e ".[dev]"
+
+      - name: Run synthetic dataset and loader unit tests
+        run: python -B -m pytest -p no:cacheprovider -v tests/
+
+      - name: Execute all standalone scripts and active notebooks offline
+        run: python -B scripts/run_offline_tutorials.py --timeout 300
