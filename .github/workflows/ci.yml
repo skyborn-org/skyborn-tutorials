@@ -1,0 +1,54 @@
+name: Static CI Checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static-checks:
+    name: Validate Scripts, Notebooks, Links, and Policies
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure runner temp directory
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: .github/ci-requirements.txt
+
+      - name: Install CI validation tools
+        run: |
+          python -B -m pip install --no-cache-dir --upgrade pip
+          python -B -m pip install --no-cache-dir -r .github/ci-requirements.txt
+
+      - name: Lint Python scripts and notebooks with Ruff
+        run: ruff check --no-cache .
+
+      - name: Validate Jupyter notebooks with nbformat
+        run: python -B scripts/validate_notebooks.py
+
+      - name: Validate local Markdown and image links
+        run: python -B scripts/check_links.py
+
+      - name: Enforce repository security and scientific stack policies
+        run: python -B scripts/check_policies.py
