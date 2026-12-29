@@ -19,7 +19,7 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-All pull requests and pushes to `main` also run static CI validation via `.github/workflows/ci.yml` without requiring external ERA5, GPCP, or CMIP datasets. To install the CI validation dependencies and run every check manually with zero disk caches:
+All pull requests and pushes to `main` also run static CI validation via `.github/workflows/ci.yml` without requiring external ERA5, GPCP, or CMIP datasets. To install the CI validation dependencies and run every check manually with zero local disk caches (note: CI relies on `actions/setup-python` pip caching on ephemeral runners, whereas local installs keep `--no-cache-dir`):
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -B -m pip install --no-cache-dir -r .github/ci-requirements.txt
@@ -38,4 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_links.py
 
 # 5. Enforce Zero-PII, Zero-Proxy, SHA-pinned CI, Skyborn-First, and NetCDF-Rust-First policies
 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_policies.py
+
+# 6. Lint GitHub Actions workflow files with actionlint
+actionlint
 ```
