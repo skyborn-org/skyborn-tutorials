@@ -9,11 +9,9 @@ import os
 import sys
 
 import numpy as np
-import xarray as xr
 
 from skyborn.calc import (
     calc_GAUSSIAN_PDF,
-    calc_PDF_EC_PRIOR,
     linear_regression,
     pearson_correlation,
 )
