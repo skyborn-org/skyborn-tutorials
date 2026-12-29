@@ -1,11 +1,17 @@
 repos:
   - repo: local
     hooks:
-      - id: ruff-check
-        name: Ruff lint on Python scripts
-        entry: env PYTHONDONTWRITEBYTECODE=1 ruff check --no-cache
+      - id: ruff-check-py-isolated
+        name: Ruff isolated lint on Python scripts
+        entry: env PYTHONDONTWRITEBYTECODE=1 ruff check --isolated --no-cache
         language: system
         types: [python]
+
+      - id: ruff-check-notebooks
+        name: Ruff lint on Jupyter notebooks
+        entry: env PYTHONDONTWRITEBYTECODE=1 ruff check --no-cache
+        language: system
+        types: [jupyter]
 
       - id: ruff-format-check
         name: Ruff format check on Python scripts and notebooks
@@ -13,19 +19,26 @@ repos:
         language: system
         types_or: [python, jupyter]
 
-      - id: validate-notebook-json
-        name: Validate Jupyter notebook JSON syntax (preserve outputs)
-        entry: >-
-          env PYTHONDONTWRITEBYTECODE=1 python3 -B -c
-          "import json, pathlib, sys;
-          bad = [];
-          [bad.append((p, 'missing cells/nbformat')) for p in sys.argv[1:] if not isinstance((d := json.loads(pathlib.Path(p).read_text(encoding='utf-8'))), dict) or not isinstance(d.get('cells'), list) or 'nbformat' not in d];
-          assert not bad, bad"
+      - id: validate-notebooks
+        name: Validate Jupyter notebooks with nbformat (preserve outputs)
+        entry: env PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/validate_notebooks.py
         language: system
-        files: \.ipynb$
+        types: [jupyter]
+
+      - id: check-links
+        name: Validate local Markdown and image links
+        entry: env PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_links.py
+        language: system
+        pass_filenames: false
 
       - id: check-repo-policies
         name: Enforce Zero-PII, Zero-Proxy, CI Hygiene, Skyborn-First, and NetCDF-Rust-First
         entry: env PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_policies.py
         language: system
         pass_filenames: false
+
+      - id: actionlint
+        name: Lint GitHub Actions workflows
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$

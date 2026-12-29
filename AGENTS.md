@@ -12,7 +12,7 @@
 
 ## 2. Local Setup & Verification
 
-Install the pre-commit hooks once per clone so Python script linting, policy enforcement, and read-only notebook JSON validation run automatically before every commit:
+Install the pre-commit hooks once per clone so isolated Python script linting, notebook linting and formatting, read-only `nbformat` notebook validation (preserving outputs), local link checks, policy enforcement, and GitHub Actions workflow linting run automatically before every commit (these `language: system` hooks require `ruff`, `nbformat` from `.github/ci-requirements.txt`, and `actionlint` on `PATH`):
 
 ```bash
 pre-commit install
