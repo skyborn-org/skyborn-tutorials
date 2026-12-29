@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import pathlib
-from typing import Iterable
+from collections.abc import Iterable
 
 import numpy as np
 import pymannkendall as pmk
