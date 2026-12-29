@@ -9,11 +9,8 @@ import os
 import sys
 
 import numpy as np
-import xarray as xr
-
 from skyborn.calc import (
     calc_GAUSSIAN_PDF,
-    calc_PDF_EC_PRIOR,
     linear_regression,
     pearson_correlation,
 )
@@ -52,9 +49,9 @@ def main():
         data_3d[i, :, :] = 2 * predictor[i] + np.random.randn(10, 10) * 0.5
 
     # Perform regression
-    coeff, p_values = linear_regression(data_3d, predictor)
+    coeff, _p_values = linear_regression(data_3d, predictor)
     print(f"   Mean regression coefficient: {coeff.mean():.4f}")
-    print(f"   Expected coefficient: 2.0")
+    print("   Expected coefficient: 2.0")
 
     # Example 3: Correlation calculation
     print("\n3. Correlation Calculation:")

@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """
 GridFill Integration Demo
 ========================
@@ -6,9 +5,7 @@ GridFill Integration Demo
 This example demonstrates the integrated gridfill functionality in skyborn.
 """
 
-import matplotlib.pyplot as plt
 import numpy as np
-
 import skyborn
 from skyborn.gridfill import fill as gridfill_fill
 

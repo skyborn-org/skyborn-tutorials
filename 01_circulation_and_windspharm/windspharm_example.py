@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Windspharm Example: Vector Wind Analysis with 4D Data Processing
 
@@ -11,12 +10,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import matplotlib.pyplot as plt
 import numpy as np
-from tqdm import tqdm
-
 from skyborn.spharm import gaussian_lats_wts
 from skyborn.windspharm import VectorWind
 from skyborn.windspharm.standard import VectorWind as StandardVectorWind
 from skyborn.windspharm.tools import prep_data, recover_data
+from tqdm import tqdm
 
 
 def create_sample_wind_data():
@@ -210,9 +208,15 @@ def main():
     streamfunction = vw.streamfunction()
     velocity_potential = vw.velocitypotential()
 
-    print(f"Computed quantities:")
+    print("Computed quantities:")
     print(f"  Vorticity range: {vorticity.min():.2e} to {vorticity.max():.2e} s⁻¹")
     print(f"  Divergence range: {divergence.min():.2e} to {divergence.max():.2e} s⁻¹")
+    print(
+        f"  Streamfunction range: {streamfunction.min():.2e} to {streamfunction.max():.2e} m²/s"
+    )
+    print(
+        f"  Velocity potential range: {velocity_potential.min():.2e} to {velocity_potential.max():.2e} m²/s"
+    )
 
     # Helmholtz decomposition
     u_rot, v_rot, u_div, v_div = vw.helmholtz()
@@ -222,7 +226,7 @@ def main():
     rotational_energy = 0.5 * (u_rot**2 + v_rot**2).mean()
     divergent_energy = 0.5 * (u_div**2 + v_div**2).mean()
 
-    print(f"Energy analysis:")
+    print("Energy analysis:")
     print(f"  Total energy: {total_energy:.3f} m²/s²")
     print(
         f"  Rotational: {rotational_energy:.3f} m²/s² ({100*rotational_energy/total_energy:.1f}%)"
@@ -236,7 +240,7 @@ def main():
     print("-" * 60)
 
     # Create 4D sample data
-    u_4d, v_4d, lats_4d, lons_4d = create_4d_sample_data()
+    u_4d, v_4d, _lats_4d, _lons_4d = create_4d_sample_data()
     print(f"4D data created: {u_4d.shape}")
     print(f"Total grid points: {u_4d.size:,}")
 
@@ -248,7 +252,7 @@ def main():
 
     processing_time = time.time() - start_time
 
-    print(f"✓ Processing completed!")
+    print("✓ Processing completed!")
     print(f"  Processing time: {processing_time:.2f} seconds")
     print(f"  Time per time step: {processing_time/u_4d.shape[0]:.3f} seconds")
     print(f"  Efficiency: {u_4d.size/(processing_time*1e6):.1f} M points/second")
@@ -257,10 +261,10 @@ def main():
     div_u_ratio = np.abs(div_u_4d).mean() / np.abs(u_4d).mean()
     div_v_ratio = np.abs(div_v_4d).mean() / np.abs(v_4d).mean()
 
-    print(f"\nResults analysis:")
+    print("\nResults analysis:")
     print(f"  Divergent U component: {div_u_ratio:.3f} of total")
     print(f"  Divergent V component: {div_v_ratio:.3f} of total")
-    print(f"  ✓ Realistic ratios for atmospheric flows (< 0.2 expected)")
+    print("  ✓ Realistic ratios for atmospheric flows (< 0.2 expected)")
 
     # === VISUALIZATION ===
     print("\n3. Creating Visualizations")
@@ -317,7 +321,7 @@ def main():
     try:
         plt.show()
         print("✓ Plots displayed")
-    except:
+    except (RuntimeError, OSError):
         plt.savefig("windspharm_analysis_results.png", dpi=150, bbox_inches="tight")
         print("✓ Plots saved as 'windspharm_analysis_results.png'")
 
@@ -338,71 +342,6 @@ def main():
     print("• Atmospheric circulation pattern studies")
     print("• Weather forecast model diagnostics")
     print("• Large-scale atmospheric dynamics research")
-
-
-if __name__ == "__main__":
-    main()
-    print(f"Wind data shape: {u.shape}")
-
-    # Initialize VectorWind
-    print("Initializing VectorWind object...")
-    vw = VectorWind(u, v, gridtype="gaussian")
-    print(f"Grid: {vw.nlat} lats × {vw.nlon} lons")
-
-    # Compute dynamical quantities
-    print("\nComputing dynamical quantities...")
-
-    # Vorticity and divergence
-    vorticity = vw.vorticity()
-    divergence = vw.divergence()
-
-    print(f"Vorticity range: [{vorticity.min():.2e}, {vorticity.max():.2e}] s⁻¹")
-    print(f"Divergence range: [{divergence.min():.2e}, {divergence.max():.2e}] s⁻¹")
-
-    # Streamfunction and velocity potential
-    streamfunction = vw.streamfunction()
-    velocity_potential = vw.velocitypotential()
-
-    print(
-        f"Streamfunction range: [{streamfunction.min():.2e}, {streamfunction.max():.2e}] m²/s"
-    )
-    print(
-        f"Velocity potential range: [{velocity_potential.min():.2e}, {velocity_potential.max():.2e}] m²/s"
-    )
-
-    # Helmholtz decomposition
-    print("\nPerforming Helmholtz decomposition...")
-    u_rot, v_rot, u_div, v_div = vw.helmholtz()
-
-    # Calculate energy in each component
-    total_energy = np.mean(u**2 + v**2)
-    rotational_energy = np.mean(u_rot**2 + v_rot**2)
-    divergent_energy = np.mean(u_div**2 + v_div**2)
-
-    print(f"Energy decomposition:")
-    print(f"  Total: {total_energy:.3f} m²/s²")
-    print(
-        f"  Rotational: {rotational_energy:.3f} m²/s² ({100*rotational_energy/total_energy:.1f}%)"
-    )
-    print(
-        f"  Divergent: {divergent_energy:.3f} m²/s² ({100*divergent_energy/total_energy:.1f}%)"
-    )
-
-    # Verify reconstruction
-    u_reconstructed = u_rot + u_div
-    v_reconstructed = v_rot + v_div
-    reconstruction_error = (
-        np.abs(u - u_reconstructed).max() + np.abs(v - v_reconstructed).max()
-    )
-    print(f"  Reconstruction error: {reconstruction_error:.2e}")
-
-    # Create visualization
-    print("\nCreating visualization...")
-    create_plots(
-        u, v, vorticity, divergence, streamfunction, velocity_potential, lats, lons
-    )
-
-    print("\n✓ Analysis complete!")
 
 
 def create_plots(
