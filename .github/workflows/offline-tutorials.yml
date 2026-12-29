@@ -21,7 +21,6 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       MPLBACKEND: "Agg"
-      SKYBORN_TUTORIALS_SYNTHETIC: "1"
 
     steps:
       - name: Checkout repository
@@ -50,4 +49,6 @@ jobs:
         run: python -B -m pytest -p no:cacheprovider -v tests/
 
       - name: Execute all standalone scripts and active notebooks offline
+        env:
+          SKYBORN_TUTORIALS_SYNTHETIC: "1"
         run: python -B scripts/run_offline_tutorials.py --timeout 300

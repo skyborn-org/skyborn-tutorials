@@ -98,8 +98,11 @@ def test_gpcp_precip_schema(tmp_path: Path) -> None:
 
 
 def test_local_netcdf_file_bypasses_synthetic_mode(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.delenv("SKYBORN_TUTORIALS_SYNTHETIC", raising=False)
     local_ds = xr.Dataset(
         {
             "precip": (
@@ -122,6 +125,32 @@ def test_local_netcdf_file_bypasses_synthetic_mode(
         np.testing.assert_allclose(loaded["precip"].values, 42.0)
     finally:
         loaded.close()
+
+
+def test_env_var_forces_synthetic_mode(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    local_ds = xr.Dataset(
+        {
+            "precip": (
+                ("time", "lat", "lon"),
+                np.full((2, 2, 2), 42.0, dtype=np.float32),
+            )
+        },
+        coords={"time": [0, 1], "lat": [-1.0, 1.0], "lon": [0.0, 1.0]},
+        attrs={"source": "local-test-archive"},
+    )
+    target = tmp_path / "gpcp_precip_mon_mean.nc"
+    local_ds.to_netcdf(target, engine="scipy")
+
+    monkeypatch.setenv("SKYBORN_TUTORIALS_SYNTHETIC", "1")
+    loaded = load_dataset("gpcp_precip_mon_mean.nc", data_dir=tmp_path)
+    captured = capsys.readouterr().out
+    assert "SYNTHETIC MODE" in captured
+    assert is_synthetic(loaded)
+    assert loaded["precip"].shape == (540, 72, 144)
 
 
 def test_unknown_dataset_raises_file_not_found(tmp_path: Path) -> None:
