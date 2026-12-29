@@ -7,7 +7,6 @@ dependencies:
   - cartopy
   - jupyterlab
   - matplotlib
-  - netcdf4
   - numpy
   - openpyxl
   - pandas
@@ -19,6 +18,7 @@ dependencies:
   - xarray
   - pip:
       - skyborn
+      - netcdfrust
       - cmaps
       - pymannkendall
       - -e .

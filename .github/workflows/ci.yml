@@ -11,35 +11,38 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MPLBACKEND: Agg
+      PYTHONDONTWRITEBYTECODE: "1"
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
 
       - name: Install tutorial environment
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          python -B -m pip install --upgrade pip
+          python -B -m pip install -e ".[dev]"
 
       - name: Run unit and notebook hygiene tests
-        run: pytest -v
+        run: python -B -m pytest -p no:cacheprovider -v
 
       - name: Verify standalone scripts
         run: |
-          python 01_circulation_and_windspharm/windspharm_example.py
-          python 02_trends_and_attribution/calc_example.py
-          python 02_trends_and_attribution/compare_mann_kendall_with_pymannkendall.py
-          python 03_interpolation_and_gridfill/gridfill_demo.py
+          python -B 01_circulation_and_windspharm/windspharm_example.py
+          python -B 02_trends_and_attribution/calc_example.py
+          python -B 02_trends_and_attribution/compare_mann_kendall_with_pymannkendall.py
+          python -B 03_interpolation_and_gridfill/gridfill_demo.py
 
       - name: Execute bundled-data notebook (Track 2 ECS emergent constraints)
         run: |
-          jupyter nbconvert --to notebook --execute \
+          python -B -m jupyter nbconvert --to notebook --execute \
             --ExecutePreprocessor.timeout=300 \
-            --output /tmp/ecs_emergent_constraints_analysis.executed.ipynb \
+            --output "$RUNNER_TEMP/ecs_emergent_constraints_analysis.executed.ipynb" \
             02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb

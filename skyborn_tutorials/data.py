@@ -14,8 +14,8 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
 import pooch
 
@@ -176,6 +176,7 @@ def open_dataset(
     """Fetch ``filename`` if needed and open it with :func:`xarray.open_dataset`."""
     import xarray as xr
 
+    open_kwargs.setdefault("engine", "netcdf-rust")
     path = fetch_dataset(
         filename,
         data_dir=data_dir,

@@ -5,19 +5,21 @@ from __future__ import annotations
 import functools
 import hashlib
 import http.server
+import sys
 import threading
+import types
 from pathlib import Path
 
 import pytest
-
 from skyborn_tutorials.data import (
     DATASETS,
     DataDownloadError,
     fetch_dataset,
     get_local_data_dir,
     load_registry,
-    main as data_cli_main,
+    open_dataset,
 )
+from skyborn_tutorials.data import main as data_cli_main
 
 
 def _sha256_bytes(payload: bytes) -> str:
@@ -25,7 +27,7 @@ def _sha256_bytes(payload: bytes) -> str:
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, format, *args):  # noqa: A002
+    def log_message(self, format, *args):
         pass
 
 
@@ -189,3 +191,32 @@ def test_cli_list_runs_cleanly(capsys):
     out = capsys.readouterr().out
     assert "era5_pl_2019_uvz.nc" in out
     assert "gpcp_precip_mon_mean.nc" in out
+
+
+def test_open_dataset_defaults_to_netcdf_rust_engine(tmp_path: Path, monkeypatch):
+    local_dir = tmp_path / "local_data"
+    local_dir.mkdir()
+    sample_file = local_dir / "era5_hgt500_mon_mean.nc"
+    sample_file.write_bytes(b"placeholder")
+
+    calls: list[tuple[Path, dict[str, object]]] = []
+
+    def _fake_open_dataset(path, **kwargs):
+        calls.append((Path(path), kwargs))
+        return {"path": Path(path), "kwargs": kwargs}
+
+    fake_xr = types.SimpleNamespace(open_dataset=_fake_open_dataset)
+    monkeypatch.setitem(sys.modules, "xarray", fake_xr)
+
+    open_dataset("era5_hgt500_mon_mean.nc", data_dir=local_dir, progressbar=False)
+    open_dataset(
+        "era5_hgt500_mon_mean.nc",
+        data_dir=local_dir,
+        progressbar=False,
+        engine="netcdf4",
+    )
+
+    assert len(calls) == 2
+    assert calls[0][0] == sample_file.resolve()
+    assert calls[0][1]["engine"] == "netcdf-rust"
+    assert calls[1][1]["engine"] == "netcdf4"

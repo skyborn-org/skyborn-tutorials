@@ -1,8 +1,8 @@
 """Shared utilities and dataset registry for Skyborn Tutorials."""
 
 from skyborn_tutorials.data import (
-    DATASETS,
     DATA_VERSION,
+    DATASETS,
     DEFAULT_BASE_URL,
     DataDownloadError,
     fetch_all,

@@ -12,7 +12,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-from skyborn_tutorials.data import DATASETS, DATA_VERSION, REGISTRY_PATH
+from skyborn_tutorials.data import DATA_VERSION, DATASETS, REGISTRY_PATH
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
