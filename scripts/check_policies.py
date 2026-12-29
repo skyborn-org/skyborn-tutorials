@@ -25,18 +25,25 @@ PYTHON_CMD_RE = re.compile(r"(?:^|[\s;|&(])python3?(?:\s+([^\n;|&]+))?")
 RUFF_CHECK_RE = re.compile(r"(?:^|[\s;|&(])ruff\s+check(?:\s+([^\n;|&]+))?")
 
 PII_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("local user or volume path", re.compile(r"(?:/Users/|/Volumes/|[A-Za-z]:\\Users\\|/home/[a-z0-9_.-]+/)")),
+    (
+        "local user or volume path",
+        re.compile(r"(?:/Users/|/Volumes/|[A-Za-z]:\\Users\\|/home/[a-z0-9_.-]+/)"),
+    ),
     ("private cluster path or host", re.compile(r"(?:/data[0-9]+/|gdou_|210\.38\.)")),
 )
 
 PROXY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "proxy tool or tunnel reference",
-        re.compile(r"(?i)\b(?:mihomo|clash|v2ray|xray|sing-box|hysteria|shadowsocks|proxychains)\b"),
+        re.compile(
+            r"(?i)\b(?:mihomo|clash|v2ray|xray|sing-box|hysteria|shadowsocks|proxychains)\b"
+        ),
     ),
     (
         "proxy environment variable or argument",
-        re.compile(r"(?i)(?:\b(?:http|https|all|ftp)_proxy\b|--(?:query-|download-|all-)?proxy\b|\bproxy_url\b|socks5://)"),
+        re.compile(
+            r"(?i)(?:\b(?:http|https|all|ftp)_proxy\b|--(?:query-|download-|all-)?proxy\b|\bproxy_url\b|socks5://)"
+        ),
     ),
 )
 
@@ -75,7 +82,9 @@ def _check_workflows(repo_root: Path) -> list[str]:
     if not workflow_dir.is_dir():
         return [f"Missing workflow directory: {workflow_dir}"]
 
-    workflows = sorted(list(workflow_dir.glob("*.yml")) + list(workflow_dir.glob("*.yaml")))
+    workflows = sorted(
+        list(workflow_dir.glob("*.yml")) + list(workflow_dir.glob("*.yaml"))
+    )
     if not workflows:
         return [f"No workflow files found under {workflow_dir}"]
 
@@ -84,10 +93,12 @@ def _check_workflows(repo_root: Path) -> list[str]:
         text = wf.read_text(encoding="utf-8")
 
         if not re.search(r"""PYTHONDONTWRITEBYTECODE:\s*["']?1["']?""", text):
-            errors.append(f"{rel}: must set PYTHONDONTWRITEBYTECODE: \"1\"")
+            errors.append(f'{rel}: must set PYTHONDONTWRITEBYTECODE: "1"')
 
         if re.search(r"(?<![A-Za-z0-9_.-])/tmp(?:/|\b)", text):
-            errors.append(f"{rel}: forbidden /tmp path; use $RUNNER_TEMP or ${{{{ runner.temp }}}}")
+            errors.append(
+                f"{rel}: forbidden /tmp path; use $RUNNER_TEMP or ${{{{ runner.temp }}}}"
+            )
 
         for idx, line in enumerate(text.splitlines(), 1):
             stripped = line.strip()
@@ -97,19 +108,25 @@ def _check_workflows(repo_root: Path) -> list[str]:
             if m:
                 ref = m.group(1)
                 if not FULL_SHA_RE.match(ref):
-                    errors.append(f"{rel}:{idx}: action '{ref}' must be pinned to a 40-char commit SHA")
+                    errors.append(
+                        f"{rel}:{idx}: action '{ref}' must be pinned to a 40-char commit SHA"
+                    )
 
             pm = PYTHON_CMD_RE.search(stripped)
             if pm and "python-version" not in stripped:
                 args = pm.group(1) or ""
                 if not re.match(r"^(?:-[A-Za-z]*B\b|-B\b)", args.strip()):
-                    errors.append(f"{rel}:{idx}: python invocation must pass -B ({stripped})")
+                    errors.append(
+                        f"{rel}:{idx}: python invocation must pass -B ({stripped})"
+                    )
 
             rm = RUFF_CHECK_RE.search(stripped)
             if rm:
                 args = rm.group(1) or ""
                 if "--no-cache" not in args:
-                    errors.append(f"{rel}:{idx}: ruff check must pass --no-cache ({stripped})")
+                    errors.append(
+                        f"{rel}:{idx}: ruff check must pass --no-cache ({stripped})"
+                    )
 
     return errors
 
@@ -135,7 +152,9 @@ def _check_code_policies(rel: Path, text: str, *, is_test: bool) -> list[str]:
     if LEGACY_NETCDF_IMPORT_RE.search(text):
         errors.append(f"{rel}: legacy NetCDF backend import detected (use netcdf-rust)")
     if not is_test and LEGACY_NETCDF_ENGINE_RE.search(text):
-        errors.append(f"{rel}: legacy xarray NetCDF engine detected (use engine='netcdf-rust')")
+        errors.append(
+            f"{rel}: legacy xarray NetCDF engine detected (use engine='netcdf-rust')"
+        )
     return errors
 
 
@@ -160,9 +179,15 @@ def check_repo(repo_root: Path) -> list[str]:
             for idx, cell in enumerate(nb.get("cells", [])):
                 cell_type = cell.get("cell_type")
                 source = "".join(cell.get("source", []))
-                errors.extend(_scan_text_lines(Path(f"{rel}#cell{idx}"), source, check_proxy=True))
+                errors.extend(
+                    _scan_text_lines(Path(f"{rel}#cell{idx}"), source, check_proxy=True)
+                )
                 if cell_type == "code":
-                    errors.extend(_check_code_policies(Path(f"{rel}#cell{idx}"), source, is_test=False))
+                    errors.extend(
+                        _check_code_policies(
+                            Path(f"{rel}#cell{idx}"), source, is_test=False
+                        )
+                    )
             continue
 
         if path.suffix.lower() in TEXT_SUFFIXES:
@@ -195,7 +220,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    print("All repository policies passed (Zero-PII, Zero-Proxy, SHA-pinned CI, Skyborn-First, NetCDF-Rust-First).")
+    print(
+        "All repository policies passed (Zero-PII, Zero-Proxy, SHA-pinned CI, Skyborn-First, NetCDF-Rust-First)."
+    )
     return 0
 
 
