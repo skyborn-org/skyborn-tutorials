@@ -207,8 +207,8 @@ def main():
     # Compute basic quantities
     vorticity = vw.vorticity()
     divergence = vw.divergence()
-    streamfunction = vw.streamfunction()
-    velocity_potential = vw.velocitypotential()
+    vw.streamfunction()
+    vw.velocitypotential()
 
     print(f"Computed quantities:")
     print(f"  Vorticity range: {vorticity.min():.2e} to {vorticity.max():.2e} s⁻¹")
