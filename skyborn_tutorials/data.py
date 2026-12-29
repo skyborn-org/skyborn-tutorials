@@ -67,16 +67,19 @@ _SYNTHETIC_SOURCE_ATTR = (
 )
 
 
-def _gaussian_latitudes_n2s(nlat: int) -> np.ndarray:
-    """Return exact Gaussian latitudes in degrees from North to South."""
+def _gaussian_latitudes_and_wts_n2s(nlat: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return exact Gaussian latitudes (deg, N->S) and quadrature weights."""
     try:
         from skyborn.spharm import gaussian_lats_wts
 
-        lats, _ = gaussian_lats_wts(nlat)
-        return np.asarray(lats, dtype=np.float64)
+        lats, wts = gaussian_lats_wts(nlat)
+        return np.asarray(lats, dtype=np.float64), np.asarray(wts, dtype=np.float64)
     except ImportError:
-        roots, _ = np.polynomial.legendre.leggauss(nlat)
-        return np.rad2deg(np.arcsin(roots))[::-1].astype(np.float64)
+        roots, wts = np.polynomial.legendre.leggauss(nlat)
+        return (
+            np.rad2deg(np.arcsin(roots))[::-1].astype(np.float64),
+            np.asarray(wts[::-1], dtype=np.float64),
+        )
 
 
 def _cf_lat_attrs() -> dict[str, str]:
@@ -191,7 +194,7 @@ def _build_era5_f480_moisture_flux(month: int) -> xr.Dataset:
     """Build synthetic ERA5 F480 (960 x 1920) moisture flux and divergence."""
     rng = np.random.default_rng(202000 + month)
     nlat, nlon = 960, 1920
-    lat = _gaussian_latitudes_n2s(nlat)
+    lat, g_wts = _gaussian_latitudes_and_wts_n2s(nlat)
     lon = np.linspace(0.0, 360.0, nlon, endpoint=False, dtype=np.float64)
     time = pd.date_range(f"2020-{month:02d}-01", periods=1, freq="MS")
 
@@ -274,8 +277,6 @@ def _build_era5_f480_moisture_flux(month: int) -> xr.Dataset:
         + _red_noise(2.2)
     ) * cos_lat
     # Enforce near-zero area-weighted global mean (physical mass conservation)
-    _, g_wts = np.polynomial.legendre.leggauss(nlat)
-    g_wts = g_wts[::-1]
     wvdiv_mm_day = wvdiv_mm_day - np.average(wvdiv_mm_day.mean(axis=1), weights=g_wts)
     wvdiv = (wvdiv_mm_day / 86400.0).astype(np.float32)
 
@@ -782,6 +783,12 @@ def label_synthetic_figure(fig, *datasets: xr.Dataset) -> None:
 
 def _open_local_netcdf(path: Path) -> xr.Dataset:
     """Open a local NetCDF file using netcdf-rust first, with default fallback."""
+    try:
+        from netcdfrust.xarray_plugin import NetcdfRustBackendEntrypoint
+
+        return xr.open_dataset(path, engine=NetcdfRustBackendEntrypoint)
+    except (ImportError, ValueError):
+        pass
     try:
         return xr.open_dataset(path, engine="netcdf-rust")
     except (ImportError, ValueError):

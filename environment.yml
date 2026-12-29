@@ -9,7 +9,7 @@ dependencies:
   - matplotlib
   - cartopy
   - pandas
-  - openpyxl
+  - openpyxl>=3.1.5
   - scipy
   - seaborn
   - scikit-learn

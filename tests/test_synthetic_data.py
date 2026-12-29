@@ -10,6 +10,7 @@ import xarray as xr
 
 from skyborn_tutorials.data import (
     SYNTHETIC_DATASETS,
+    _gaussian_latitudes_and_wts_n2s,
     is_synthetic,
     load_dataset,
 )
@@ -43,6 +44,18 @@ def test_era5_hgt500_schema(tmp_path: Path) -> None:
     assert 5600.0 < float(z_jan.max()) < 6100.0
 
 
+def test_gaussian_latitudes_and_wts_consistency() -> None:
+    lats, wts = _gaussian_latitudes_and_wts_n2s(960)
+    assert lats.shape == (960,)
+    assert wts.shape == (960,)
+    assert np.all(np.diff(lats) < 0)
+    assert float(lats[0]) > 89.5
+    assert float(lats[-1]) < -89.5
+    assert np.all(wts > 0)
+    np.testing.assert_allclose(wts, wts[::-1], rtol=1e-12, atol=1e-14)
+    assert float(wts.sum()) == pytest.approx(2.0, rel=1e-12)
+
+
 @pytest.mark.parametrize(
     "filename",
     [
@@ -60,6 +73,11 @@ def test_era5_f480_schema(tmp_path: Path, filename: str) -> None:
     assert float(ds["latitude"][-1]) < -89.5
     ivt_max = float(np.hypot(ds["viwve"].isel(time=0), ds["viwvn"].isel(time=0)).max())
     assert 300.0 < ivt_max < 1500.0
+    _, g_wts = _gaussian_latitudes_and_wts_n2s(960)
+    global_mean_wvdiv = float(
+        np.average(ds["wvdiv"].isel(time=0).mean("longitude").values, weights=g_wts)
+    )
+    assert abs(global_mean_wvdiv) < 1e-8
 
 
 def test_era5_pl_2019_uvz_schema(tmp_path: Path) -> None:

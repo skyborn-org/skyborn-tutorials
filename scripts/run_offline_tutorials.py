@@ -22,6 +22,9 @@ STANDALONE_SCRIPTS: tuple[str, ...] = (
     "03_interpolation_and_gridfill/gridfill_demo.py",
 )
 
+# Notebooks covered by offline synthetic/bundled data execution.
+# 02_trends_and_attribution/Emergent_Constraints.ipynb requires external Arctic
+# CMIP5/CMIP6 + WOA18/GLODAPv2 archives under ./DATA/ and is excluded here.
 ACTIVE_NOTEBOOKS: tuple[str, ...] = (
     "01_circulation_and_windspharm/spharm_tutorial.ipynb",
     "01_circulation_and_windspharm/windspharm_tutorial.ipynb",
