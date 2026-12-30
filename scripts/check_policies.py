@@ -168,7 +168,7 @@ def check_repo(repo_root: Path) -> list[str]:
             continue
         rel = path.relative_to(repo_root)
         is_test = rel.parts[0] == "tests"
-        is_tutorial = rel.parts[0].startswith(("01_", "02_", "03_", "04_"))
+        is_tutorial = rel.parts[0].startswith(("01_", "02_", "03_", "04_", "05_"))
 
         if path.suffix.lower() == ".ipynb":
             try:
