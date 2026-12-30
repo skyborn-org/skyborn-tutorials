@@ -5,6 +5,7 @@ from skyborn_tutorials.data import (
     is_synthetic,
     label_synthetic_figure,
     load_dataset,
+    resolve_figure_dir,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "is_synthetic",
     "label_synthetic_figure",
     "load_dataset",
+    "resolve_figure_dir",
 ]

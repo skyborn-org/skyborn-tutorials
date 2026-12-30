@@ -115,7 +115,7 @@ def run_notebooks(
                 fig_src = dst_nb.parent / "figures"
                 if fig_src.is_dir():
                     save_figures_dir.mkdir(parents=True, exist_ok=True)
-                    for png in sorted(fig_src.glob("*.png")):
+                    for png in sorted(fig_src.rglob("*.png")):
                         shutil.copy2(png, save_figures_dir / png.name)
 
 
