@@ -50,7 +50,12 @@ def _base_env(repo_root: Path) -> dict[str, str]:
     return env
 
 
-def run_scripts(repo_root: Path, env: dict[str, str]) -> None:
+def run_scripts(
+    repo_root: Path,
+    env: dict[str, str],
+    *,
+    timeout: int = 300,
+) -> None:
     """Execute all standalone Python workflow scripts in a temporary working directory."""
     with tempfile.TemporaryDirectory(prefix="skyborn_scripts_") as tmp_dir:
         for rel_script in STANDALONE_SCRIPTS:
@@ -62,6 +67,7 @@ def run_scripts(repo_root: Path, env: dict[str, str]) -> None:
                 cwd=tmp_dir,
                 env=env,
                 check=True,
+                timeout=timeout,
             )
             elapsed = time.perf_counter() - t0
             print(f"    OK ({elapsed:.1f}s): {rel_script}", flush=True)
@@ -137,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         "--timeout",
         type=int,
         default=300,
-        help="Per-cell execution timeout in seconds for Jupyter notebooks.",
+        help="Execution timeout in seconds per standalone script and per Jupyter notebook cell.",
     )
     parser.add_argument(
         "--save-figures-dir",
@@ -152,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
 
     total_t0 = time.perf_counter()
     if not args.notebooks_only:
-        run_scripts(repo_root, env)
+        run_scripts(repo_root, env, timeout=args.timeout)
     if not args.scripts_only:
         run_notebooks(
             repo_root,
