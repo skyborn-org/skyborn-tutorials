@@ -10,7 +10,7 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
 | **2. Trends, Attribution & Causality** | [`02_trends_and_attribution/`](02_trends_and_attribution/) | [`mann_kendall_tutorial.ipynb`](02_trends_and_attribution/mann_kendall_tutorial.ipynb), [`ecs_emergent_constraints_analysis.ipynb`](02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb), [`Emergent_Constraints.ipynb`](02_trends_and_attribution/Emergent_Constraints.ipynb), [`calc_example.py`](02_trends_and_attribution/calc_example.py), [`compare_mann_kendall_with_pymannkendall.py`](02_trends_and_attribution/compare_mann_kendall_with_pymannkendall.py) | Vectorized `linear_regression` & `mann_kendall_multidim` (Original, Yue–Wang, Hamed–Rao, Seasonal), `skyborn.plot.scatter` stippling, probabilistic `emergent_constraint_posterior` & `gradient_fill_between` |
 | **3. Regridding & Gap Filling** | [`03_interpolation_and_gridfill/`](03_interpolation_and_gridfill/) | [`gridfill_tutorial.ipynb`](03_interpolation_and_gridfill/gridfill_tutorial.ipynb), [`gridfill_demo.py`](03_interpolation_and_gridfill/gridfill_demo.py) | Poisson `fill` & `fill_multiple` reconstruction of ERA5 wind swaths and GPCP precipitation gaps with `curly_vector` verification |
 | **4. Publication Visualization** | [`04_visualization_and_skyborn_plot/`](04_visualization_and_skyborn_plot/) | [`skyborn_plot_gallery.ipynb`](04_visualization_and_skyborn_plot/skyborn_plot_gallery.ipynb) | Cross-subplot `ref_length_px`-calibrated `curly_vector` + `curly_vector_key`, `arrow_contour` + `arrow_contour_clabel`, `shadow_contourf` + `scatter`, `gradient_fill_between`, `add_equal_axes`, `add_centered_axes`, plus v0.4.0 `lic_plot` (`LicPlotSet`), `geo_raster`, `raster_pcolormesh`, `reduced_gg_plot`, `healpix_plot` (`ProjectedRasterPlotSet`), and `repel_labels` (`RepelLabelSet`) |
-| **5. Ecosystem Data-to-Plot** | [`05_ecosystem_data_to_plot/`](05_ecosystem_data_to_plot/) | [`ecosystem_data_to_plot.ipynb`](05_ecosystem_data_to_plot/ecosystem_data_to_plot.ipynb) | End-to-end offline workflow chaining `netcdf-rust` (`netcdfrust`), `gribx`, `regionmaskx` (`ar6.land` masking &amp; area-weighted `regional_mean`), and `skyborn-plot` (`skybornplot`) |
+| **5. Ecosystem Data-to-Plot** | [`05_ecosystem_data_to_plot/`](05_ecosystem_data_to_plot/) | [`ecosystem_data_to_plot.ipynb`](05_ecosystem_data_to_plot/ecosystem_data_to_plot.ipynb) | End-to-end offline workflow chaining `netcdf-rust` (`netcdfrust`), `gribx`, `regionmaskx` (`ar6.land` masking & area-weighted `regional_mean`), and `skyborn-plot` (`skybornplot`) |
 
 ## Highlighted Outputs
 
@@ -61,11 +61,11 @@ Each Skyborn package is independently installable without requiring the umbrella
 
 | Package / Repo | PyPI (`pip install`) | Python Import | Core Role | Links |
 | :--- | :--- | :--- | :--- | :--- |
-| **`gribx`** | `gribx` | `import gribx` | Pure-Rust GRIB1/GRIB2 reader, writer &amp; `xarray` backend | [GitHub](https://github.com/skyborn-org/gribx) · [Docs](https://gribx.readthedocs.io/en/latest/) |
-| **`netcdf-rust`** | `netcdf-rust` | `import netcdfrust` | Pure-Rust NetCDF-3/4 (HDF5) reader, writer &amp; `xarray` backend | [GitHub](https://github.com/skyborn-org/netcdf-rust) · [Docs](https://netcdf-rust.readthedocs.io/en/latest/) |
-| **`regionmaskx`** | `regionmaskx` | `import regionmaskx` | Pure-Rust spatial masking, fractional overlap &amp; zonal reductions | [GitHub](https://github.com/skyborn-org/regionmaskx) · [Docs](https://regionmaskx.readthedocs.io/en/latest/) |
-| **`skyborn-plot`** | `skyborn-plot` | `import skybornplot` | Pure-Rust NCL-style vector, streamline, LIC, raster &amp; contour plotting | [GitHub](https://github.com/skyborn-org/skyborn-plot) · [Docs](https://skyborn-plot.readthedocs.io/en/latest/) |
-| **`skyborn-tutorials`** | — *(tutorials)* | `skyborn_tutorials` | Executed end-to-end notebooks &amp; offline synthetic scientific workflows | [GitHub](https://github.com/skyborn-org/skyborn-tutorials) |
+| **`gribx`** | `gribx` | `import gribx` | Pure-Rust GRIB1/GRIB2 reader, writer & `xarray` backend | [GitHub](https://github.com/skyborn-org/gribx) · [Docs](https://gribx.readthedocs.io/en/latest/) |
+| **`netcdf-rust`** | `netcdf-rust` | `import netcdfrust` | Pure-Rust NetCDF-3/4 (HDF5) reader, writer & `xarray` backend | [GitHub](https://github.com/skyborn-org/netcdf-rust) · [Docs](https://netcdf-rust.readthedocs.io/en/latest/) |
+| **`regionmaskx`** | `regionmaskx` | `import regionmaskx` | Pure-Rust spatial masking, fractional overlap & zonal reductions | [GitHub](https://github.com/skyborn-org/regionmaskx) · [Docs](https://regionmaskx.readthedocs.io/en/latest/) |
+| **`skyborn-plot`** | `skyborn-plot` | `import skybornplot` | Pure-Rust NCL-style vector, streamline, LIC, raster & contour plotting | [GitHub](https://github.com/skyborn-org/skyborn-plot) · [Docs](https://skyborn-plot.readthedocs.io/en/latest/) |
+| **`skyborn-tutorials`** | — *(tutorials)* | `skyborn_tutorials` | Executed end-to-end notebooks & offline synthetic scientific workflows | [GitHub](https://github.com/skyborn-org/skyborn-tutorials) |
 
 ## Sample Data Layout & Offline Synthetic Mode
 
