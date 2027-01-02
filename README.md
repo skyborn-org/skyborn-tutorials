@@ -26,6 +26,9 @@ Curated, fully executed Jupyter notebooks and standalone Python workflows demons
   <img src="02_trends_and_attribution/figures/mk_precipitation_trends_comparison.png" alt="GPCP Precipitation Trends with Display-Thinned Stippling" width="49%"/>
   <img src="02_trends_and_attribution/figures/ecs_ssp_constraint_comparison.png" alt="SSP End-of-Century Warming and Projection Spread Reduction" width="49%"/>
 </p>
+<p align="center">
+  <img src="05_ecosystem_data_to_plot/figures/ecosystem_data_to_plot.png" alt="End-to-End Skyborn Ecosystem Workflow: AR6 Land Temperature, 850 hPa Winds, and Regional Seasonal Cycles" width="98%"/>
+</p>
 
 ## Quick Setup
 

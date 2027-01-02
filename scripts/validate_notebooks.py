@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 import nbformat
 from nbformat.reader import NotJSONError
+
+PLOT_CALL_RE = re.compile(r"\b(?:plt\.show|savefig)\s*\(")
 
 SKIP_DIRS = {
     ".git",
@@ -48,9 +51,16 @@ def validate_notebook(path: Path) -> list[str]:
     except nbformat.ValidationError as exc:
         errors.append(f"{path}: nbformat schema validation failed: {exc.message}")
 
+    has_plot_call = False
+    has_png_output = False
+
     for idx, cell in enumerate(nb.get("cells", [])):
         if cell.get("cell_type") != "code":
             continue
+        source = cell.get("source", "")
+        source_text = "".join(source) if isinstance(source, list) else str(source)
+        if PLOT_CALL_RE.search(source_text):
+            has_plot_call = True
         for out_idx, output in enumerate(cell.get("outputs", [])):
             if output.get("output_type") == "error":
                 ename = output.get("ename", "Error")
@@ -59,6 +69,15 @@ def validate_notebook(path: Path) -> list[str]:
                     f"{path}: cell {idx} output {out_idx} contains error output: "
                     f"{ename}: {evalue}"
                 )
+            data = output.get("data")
+            if isinstance(data, dict) and data.get("image/png"):
+                has_png_output = True
+
+    if has_plot_call and not has_png_output:
+        errors.append(
+            f"{path}: plotting notebook calls plt.show/savefig but has no embedded "
+            "image/png output"
+        )
 
     return errors
 
