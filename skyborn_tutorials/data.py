@@ -759,6 +759,17 @@ def is_synthetic(ds: xr.Dataset) -> bool:
     return ds.attrs.get("skyborn_data_source") == "synthetic"
 
 
+def resolve_figure_dir(
+    *datasets: xr.Dataset,
+    base_dir: str | Path = "figures",
+) -> Path:
+    """Return ``base_dir / 'synthetic'`` when any dataset is synthetic, else ``base_dir``."""
+    base = Path(base_dir)
+    if any(is_synthetic(ds) for ds in datasets):
+        return base / "synthetic"
+    return base
+
+
 def label_synthetic_figure(fig, *datasets: xr.Dataset) -> None:
     """Stamp a clear notice on a Matplotlib figure when any dataset is synthetic."""
     if not any(is_synthetic(ds) for ds in datasets):

@@ -90,6 +90,9 @@ openspec/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# Synthetic tutorial figure outputs
+**/figures/synthetic/
+
 # Logs and databases
 *.log
 *.sqlite

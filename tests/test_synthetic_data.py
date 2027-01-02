@@ -8,11 +8,13 @@ import numpy as np
 import pytest
 import xarray as xr
 
+import skyborn_tutorials
 from skyborn_tutorials.data import (
     SYNTHETIC_DATASETS,
     _gaussian_latitudes_and_wts_n2s,
     is_synthetic,
     load_dataset,
+    resolve_figure_dir,
 )
 
 
@@ -174,3 +176,30 @@ def test_env_var_forces_synthetic_mode(
 def test_unknown_dataset_raises_file_not_found(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="no synthetic generator"):
         load_dataset("does_not_exist.nc", data_dir=tmp_path)
+
+
+def test_resolve_figure_dir_routes_synthetic_real_and_mixed(tmp_path: Path) -> None:
+    synthetic_ds = load_dataset("gpcp_precip_mon_mean.nc", data_dir=tmp_path)
+    real_ds = xr.Dataset(
+        {"precip": (("lat", "lon"), np.ones((2, 2), dtype=np.float32))},
+        attrs={"source": "local-test-archive"},
+    )
+    real_ds_2 = xr.Dataset(
+        {"u": (("lat", "lon"), np.zeros((2, 2), dtype=np.float32))},
+        attrs={"source": "local-era5"},
+    )
+
+    assert skyborn_tutorials.resolve_figure_dir is resolve_figure_dir
+    assert resolve_figure_dir(synthetic_ds) == Path("figures") / "synthetic"
+    assert resolve_figure_dir(real_ds) == Path("figures")
+    assert resolve_figure_dir(real_ds, real_ds_2) == Path("figures")
+    assert resolve_figure_dir(real_ds, synthetic_ds) == Path("figures") / "synthetic"
+    assert resolve_figure_dir(synthetic_ds, real_ds) == Path("figures") / "synthetic"
+    assert resolve_figure_dir() == Path("figures")
+
+    custom_base = tmp_path / "custom_figs"
+    assert resolve_figure_dir(synthetic_ds, base_dir=custom_base) == (
+        custom_base / "synthetic"
+    )
+    assert resolve_figure_dir(real_ds, base_dir=str(custom_base)) == custom_base
+    assert not custom_base.exists()
