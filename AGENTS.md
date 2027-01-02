@@ -47,3 +47,16 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/check_policies.py
 # 7. Lint GitHub Actions workflow files with actionlint
 actionlint
 ```
+
+All pull requests and pushes to `main` (as well as manual `workflow_dispatch` runs) also run offline synthetic verification via `.github/workflows/offline-tutorials.yml` using `pytest` and `scripts/run_offline_tutorials.py`. To run the full offline unit test suite and synthetic tutorial execution locally with zero local disk caches:
+
+```bash
+# Install the package and dev/test dependencies in editable mode
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m pip install --no-cache-dir -e ".[dev]"
+
+# 1. Run synthetic dataset, loader, and offline runner unit tests
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -p no:cacheprovider -v tests/
+
+# 2. Execute all standalone scripts and active notebooks in offline synthetic mode
+PYTHONDONTWRITEBYTECODE=1 SKYBORN_TUTORIALS_SYNTHETIC=1 python3 -B scripts/run_offline_tutorials.py --timeout 300
+```
