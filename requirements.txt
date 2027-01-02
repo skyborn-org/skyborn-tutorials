@@ -1,5 +1,8 @@
 skyborn
+gribx
 netcdf-rust
+regionmaskx
+skyborn-plot
 numpy
 xarray
 matplotlib

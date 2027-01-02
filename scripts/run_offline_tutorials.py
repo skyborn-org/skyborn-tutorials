@@ -32,6 +32,7 @@ ACTIVE_NOTEBOOKS: tuple[str, ...] = (
     "02_trends_and_attribution/ecs_emergent_constraints_analysis.ipynb",
     "03_interpolation_and_gridfill/gridfill_tutorial.ipynb",
     "04_visualization_and_skyborn_plot/skyborn_plot_gallery.ipynb",
+    "05_ecosystem_data_to_plot/ecosystem_data_to_plot.ipynb",
 )
 
 
